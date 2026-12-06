@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8f9fd">
-<title>인물록 · 족보 메이커</title>
+<title>족보</title>
 <style>
 :root{font-family:Inter,"Malgun Gothic",system-ui,sans-serif;color:#21243b;background:#f8f9fd;--accent:#5b47db;--border:#e5e6f0;--muted:#626780}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8b7df0;outline-offset:3px}
@@ -111,7 +111,7 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 </div><p id="public-status" class="site-status" role="status"></p>
 </section>
 <div id="editor" hidden>
-<header><div class="brand"><span class="mark" id="mark"></span>인물록</div><div class="actions"><button id="import">불러오기</button><button id="export">편집 파일 내보내기</button><a class="site-button" id="open-site" href="https://dust-to-dust999.github.io/inmullok/">공개 사이트</a><button id="load-shared" hidden>최신 공개본 불러오기</button><button id="publish-file" class="primary" hidden>공용 족보 저장</button><button id="add" class="primary">＋ 인물 추가</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></header>
+<header><div class="brand"><span class="mark" id="mark"></span>족보</div><div class="actions"><button id="import">불러오기</button><button id="export">편집 파일 내보내기</button><a class="site-button" id="open-site" href="https://dust-to-dust999.github.io/inmullok/">공개 사이트</a><button id="load-shared" hidden>최신 공개본 불러오기</button><button id="publish-file" class="primary" hidden>공용 족보 저장</button><button id="add" class="primary">＋ 인물 추가</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></header>
 <main>
 <div class="intro"><div><div class="family-heading"><h1 id="family-title">족보</h1><button id="edit-family" class="quiet">가문 이름 편집</button></div><p>인물의 프로필을 만들고, 관계를 선으로 연결하세요.</p></div><span id="status" class="saved" role="status"></span></div>
 <div class="workspace">
@@ -340,7 +340,7 @@ let suppressClick = false;
 const cardWidth=206, cardHeight=126, column=247, row=182, pad=35;
 function render() {
   $("family-title").textContent = data.familyName ? data.familyName + " 족보" : "족보";
-  document.title = $("family-title").textContent + " · 인물록";
+  document.title = $("family-title").textContent;
   renderPeople();
   const stage = $("stage");
   stage.replaceChildren();
@@ -1478,6 +1478,7 @@ start();
 </script>
 </body>
 </html>
+
 
 
 

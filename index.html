@@ -424,10 +424,11 @@ function place(entry) {
     handle.style.top = (entry.y+index*entry.height-9)+"px";
   });
 }
-function edgePath(link) {
+function edgePath(link,straight) {
   const start = endpointEntry(link[0]), end = endpointEntry(link[1]);
   const ax = start.x+start.width/2, bx = end.x+end.width/2;
   const ay = start.y+start.height, by = end.y;
+  if (straight) return ["M",ax,ay,"L",bx,by].join(" ");
   const mid = (ay+by)/2;
   if (by >= ay) return ["M",ax,ay,"V",mid,"H",bx,"V",by].join(" ");
   const side = Math.max(start.x+start.width,end.x+end.width)+17;
@@ -436,8 +437,13 @@ function edgePath(link) {
 function redrawEdges() {
   const svg = $("stage").querySelector(".edges");
   if (!svg) return;
+  const childCounts = new Map();
+  for (const [from] of data.links) {
+    const key = endpointKey(from);
+    childCounts.set(key,(childCounts.get(key) ?? 0)+1);
+  }
   data.links.forEach((link,index) => {
-    const path = edgePath(link);
+    const path = edgePath(link,childCounts.get(endpointKey(link[0])) === 1);
     svg.children[index*2].setAttribute("d",path);
     svg.children[index*2+1].setAttribute("d",path);
   });
@@ -885,27 +891,55 @@ function relationRows(entries,outgoing) {
   }
   return rows;
 }
-function placeRows(rows) {
-  const result = [];
+function placeRows(rows,outgoing,incoming) {
+  const columns = [];
+  const entryColumn = new Map();
   let y = 0;
-  for (const entries of rows) {
-    const current = [...entries].sort((a,b) => a.x-b.x || a.y-b.y);
-    let nextX = -Infinity;
-    const placed = current.map(entry => {
-      const x = Math.max(entry.x,nextX);
-      nextX = x+entry.width+44;
-      return {entry,x,y,width:entry.width,height:entry.height};
-    });
-    const correction = middle(placed.map(item => item.x-item.entry.x));
-    for (const item of placed) {
-      item.x -= correction;
-      result.push(item);
+  for (const [level,entries] of rows.entries()) {
+    for (const entry of [...entries].sort((a,b) => a.x-b.x || a.y-b.y)) {
+      const parents = incoming.get(entry);
+      const parent = parents[0];
+      const parentColumn = entryColumn.get(parent);
+      // A shared descendant can have several parents, so it gets its own column.
+      let column = parents.length === 1 && outgoing.get(parent).length === 1 && parentColumn?.level < level
+        ? parentColumn.group : null;
+      if (!column) {
+        column = {centers:[], successors:[], x:0};
+        columns.push(column);
+      }
+      column.centers.push(entry.x+entry.width/2);
+      entryColumn.set(entry,{group:column,level,y});
     }
-    y += Math.max(...current.map(entry => entry.height))+56;
+    y += Math.max(...entries.map(entry => entry.height))+56;
   }
-  const top = middle(result.map(item => item.entry.y-item.y));
-  for (const item of result) item.y += top;
-  return result;
+
+  // Keep one horizontal position per chain, with room for neighbors on any of its rows.
+  for (const column of columns) column.x = middle(column.centers);
+  columns.sort((a,b) => a.x-b.x);
+  const order = new Map(columns.map((column,index) => [column,index]));
+  for (const entries of rows) {
+    const ordered = [...entries].sort((a,b) => order.get(entryColumn.get(a).group)-order.get(entryColumn.get(b).group));
+    for (let index=1;index<ordered.length;index++) {
+      const left = ordered[index-1], right = ordered[index];
+      entryColumn.get(left).group.successors.push({
+        group:entryColumn.get(right).group, distance:(left.width+right.width)/2+44
+      });
+    }
+  }
+  for (const column of columns) {
+    for (const next of column.successors) next.group.x = Math.max(next.group.x,column.x+next.distance);
+  }
+
+  const positioned = [...entryColumn].map(([entry,{group,y}]) => ({
+    entry,x:group.x-entry.width/2,y,width:entry.width,height:entry.height
+  }));
+  const shiftX = middle(positioned.map(item => item.entry.x-item.x));
+  const shiftY = middle(positioned.map(item => item.entry.y-item.y));
+  for (const item of positioned) {
+    item.x += shiftX;
+    item.y += shiftY;
+  }
+  return positioned;
 }
 function looseCardGrid(entries) {
   const ordered = [...entries].sort((a,b) => a.x-b.x || a.y-b.y);
@@ -948,9 +982,11 @@ function arrangeGraph() {
   const entries = [...movable.values()];
   const neighbors = new Map(entries.map(entry => [entry,new Set()]));
   const outgoing = new Map(entries.map(entry => [entry,[]]));
+  const incoming = new Map(entries.map(entry => [entry,[]]));
   for (const [from,to] of data.links) {
     const start = endpointEntry(from), end = endpointEntry(to);
     outgoing.get(start).push(end);
+    incoming.get(end).push(start);
     neighbors.get(start).add(end);
     neighbors.get(end).add(start);
   }
@@ -964,7 +1000,7 @@ function arrangeGraph() {
   }
   groups.sort((a,b) => b.length-a.length || appearanceOrder(a[0],b[0]));
   for (const group of groups) {
-    if (group.length > 1) packLayout(placeRows(relationRows(group,outgoing)),occupied);
+    if (group.length > 1) packLayout(placeRows(relationRows(group,outgoing),outgoing,incoming),occupied);
     else if (!useGrid && group[0].kind === "card") packLayout([entryBox(group[0])],occupied);
   }
   if (useGrid) packLayout(looseCardGrid(looseCards),occupied);

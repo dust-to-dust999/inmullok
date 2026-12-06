@@ -94,6 +94,12 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
   .toolbar{gap:4px;padding:5px}.toolbar-group{gap:4px}.toolbar button{min-height:33px;padding:4px 6px;font-size:12px}.toolbar .icon{width:15px;height:15px}
   .board-footer{padding:4px 6px}.canvas-help{padding:0 6px 4px;font-size:11px}
 }
+
+.edit-icon{display:flex;align-items:center;gap:3px}
+.location-lock{display:inline-flex;align-items:center;color:inherit}
+.location-lock .icon{width:13px;height:13px}.card.is-locked:not(.custom-color) .location-lock{color:#544394}
+.card.is-locked{padding-right:47px}.card.is-locked:hover,.annotation.is-locked:hover{cursor:pointer}
+.annotation.is-locked{padding-right:24px}.annotation .location-lock{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#d6e2ff}
 </style>
 </head>
 <body>
@@ -111,7 +117,7 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 <div class="workspace">
 <aside aria-label="인물 목록"><div class="aside-head"><h2>인물 목록 <span class="count" id="count"></span></h2><input id="search" type="search" placeholder="이름 또는 직위 검색" aria-label="인물 검색"></div><div class="people" id="people"></div></aside>
 <section class="board" aria-label="족보">
-<div class="toolbar"><div class="toolbar-group"><strong>족보 편집</strong><button id="connect"></button><button id="align"></button><button id="add-text">＋ 텍스트 추가</button></div><button id="fresh" class="quiet">빈 족보 시작</button></div>
+<div class="toolbar"><div class="toolbar-group"><strong>족보 편집</strong><button id="connect"></button><button id="align"></button><button id="add-text">＋ 텍스트 추가</button><button id="undo" aria-keyshortcuts="Control+Z Meta+Z" disabled>되돌리기</button><button id="redo" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" disabled>다시 실행</button></div><button id="fresh" class="quiet">빈 족보 시작</button></div>
 <div class="canvas" id="canvas" tabindex="0" aria-label="족보 캔버스"><div class="sizer" id="sizer"><div class="stage" id="stage"></div></div><div class="placeholder" id="empty" hidden><strong>아직 인물이 없어요</strong><p>첫 인물 카드를 추가해 족보를 시작하세요.</p><button class="primary" id="empty-add">＋ 인물 추가</button></div></div>
 <div class="board-footer"><span id="totals"></span><div class="zoom"><button id="zoom-out" class="square" aria-label="축소">−</button><output id="zoom"></output><button id="zoom-in" class="square" aria-label="확대">＋</button><button id="fit">화면 맞춤</button></div></div>
 <div class="canvas-help">위아래 또는 양옆 연결점을 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
@@ -119,16 +125,17 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 </div>
 <footer>편집 내용은 이 브라우저에 자동 저장됩니다. 공용 족보를 저장하면 모든 방문자에게 반영됩니다.</footer>
 </main>
-<dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 링크 (선택)<input id="profile-url" type="url" inputmode="url" maxlength="2048" placeholder="https://example.com/profile"></label><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
+<dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="card-locked" type="checkbox"> 위치 잠금</label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 링크 (선택)<input id="profile-url" type="url" inputmode="url" maxlength="2048" placeholder="https://example.com/profile"></label><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
 <dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>연결 방향<select id="link-direction"><option value="vertical">위아래</option><option value="side">옆으로</option></select></label><label>시작 카드 또는 텍스트<select id="from" required></select></label><label>끝 카드 또는 텍스트<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
 
 <dialog id="family-dialog" aria-labelledby="family-dialog-title"><form id="family-form"><h2 id="family-dialog-title">가문 이름</h2><label>가문 이름<input id="family-name" maxlength="60" placeholder="예: 청연가"></label><div class="dialog-actions"><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
-<dialog id="text-dialog" aria-labelledby="text-title"><form id="text-form"><h2 id="text-title">텍스트 추가</h2><label>텍스트<input id="text-value" required maxlength="40" placeholder="예: 직계 / 방계 / 외인"></label><p class="error" id="text-error" role="alert"></p><div class="dialog-actions"><button id="delete-text" type="button" class="danger">텍스트 삭제</button><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
+<dialog id="text-dialog" aria-labelledby="text-title"><form id="text-form"><h2 id="text-title">텍스트 추가</h2><label>텍스트<input id="text-value" required maxlength="40" placeholder="예: 직계 / 방계 / 외인"></label><label class="check-line"><input id="text-locked" type="checkbox"> 위치 잠금</label><p class="error" id="text-error" role="alert"></p><div class="dialog-actions"><button id="delete-text" type="button" class="danger">텍스트 삭제</button><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const icons = {
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
   tree: '<path d="M12 8v4m-7 5v-4h14v4"/><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="4" rx="1"/><rect x="16" y="17" width="6" height="4" rx="1"/>',
   link: '<path d="M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 0 0-5.7-5.7l-2 2m1.7 5.2a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.7 5.7l2-2"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -196,7 +203,7 @@ function valid(payload) {
     return {id:card.id, name:card.name.trim().slice(0,40), role:String(card.role ?? "").slice(0,50),
       desc:String(card.desc ?? "").slice(0,300), npc:card.npc === true, color:validColor(card.color) ? card.color : "",
       ...(Number.isFinite(card.x) && Number.isFinite(card.y) ? {x:coordinate(card.x),y:coordinate(card.y)} : {}),
-      profileUrl:normalizeProfileUrl(card.profileUrl),
+      profileUrl:normalizeProfileUrl(card.profileUrl), locked:card.locked === true,
       photo:typeof card.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(card.photo) ? card.photo : ""};
   });
   const labelIds = new Set();
@@ -205,7 +212,7 @@ function valid(payload) {
         typeof label.text !== "string" || !label.text.trim() ||
         !Number.isFinite(label.x) || !Number.isFinite(label.y)) throw Error("텍스트 데이터에 오류가 있습니다.");
     labelIds.add(label.id);
-    return {id:label.id,text:label.text.trim().slice(0,40),
+    return {id:label.id,text:label.text.trim().slice(0,40), locked:label.locked === true,
       x:Math.min(100000,Math.max(0,label.x)),y:Math.min(100000,Math.max(0,label.y))};
   }) : [];
   const seen = new Set();
@@ -235,8 +242,51 @@ try {
 } catch {
   $("status").textContent = "저장 데이터를 열 수 없음";
 }
-function persist({clean=false}={}) {
+const undoStack = [], redoStack = [];
+let currentFrame, currentSignature;
+function capture(tree) {
+  return {...tree,cards:tree.cards.map(card => ({...card})),labels:tree.labels.map(label => ({...label})),
+    links:tree.links.map(link => link.map(end => typeof end === "object" ? {...end} : end))};
+}
+function markHistory(record) {
+  const signature = JSON.stringify(data);
+  if (signature !== currentSignature) {
+    if (record && currentFrame) {
+      undoStack.push(currentFrame);
+      if (undoStack.length > 50) undoStack.shift();
+      redoStack.length = 0;
+    }
+    currentFrame = capture(data);
+    currentSignature = signature;
+  }
+  $("undo").disabled = !undoStack.length;
+  $("redo").disabled = !redoStack.length;
+}
+function restoreHistory(from,to,message) {
+  if (!from.length || gesture) return;
+  to.push(capture(data));
+  data = capture(from.pop());
+  if (!data.cards.some(card => card.id === selected)) selected = "";
+  group.clear();
+  activeLink = null;
+  persist({record:false});
+  render();
+  $("status").textContent = message;
+}
+$("undo").onclick = () => restoreHistory(undoStack,redoStack,"직전 편집을 되돌렸습니다");
+$("redo").onclick = () => restoreHistory(redoStack,undoStack,"편집을 다시 실행했습니다");
+document.addEventListener("keydown",event => {
+  if (viewerMode || publishing || $("editor").inert || event.altKey || !(event.ctrlKey || event.metaKey) ||
+      event.target.closest("input,textarea,select,[contenteditable],dialog")) return;
+  const key = event.key.toLowerCase();
+  if (key === "z" || key === "y") {
+    event.preventDefault();
+    $(key === "y" || event.shiftKey ? "redo" : "undo").click();
+  }
+});
+function persist({clean=false,record=true}={}) {
   hasDraft = !clean;
+  markHistory(record);
   try {
     localStorage.setItem(storageKey,JSON.stringify({...data,revision:baseRevision,dirty:hasDraft}));
     $("status").textContent = "브라우저에 저장됨";
@@ -300,7 +350,7 @@ function render() {
   $("totals").textContent = "인물 " + data.cards.length + "명 · 연결 " + data.links.length + "개";
   $("connect").disabled = data.cards.length + data.labels.length < 2;
   const hasContent = !!(data.cards.length || data.labels.length);
-  $("align").disabled = !hasContent;
+  $("align").disabled = !data.cards.some(card => !card.locked) && !data.labels.some(label => !label.locked);
   $("publish-file").disabled = publishing;
   $("empty").hidden = hasContent;
   $("sizer").hidden = !hasContent;
@@ -311,6 +361,12 @@ function render() {
   redrawEdges();
   paintSelection();
   scale();
+}
+function lockIndicator() {
+  const lock = node("span","location-lock");
+  lock.title = "위치 잠금";
+  lock.innerHTML = icon("lock");
+  return lock;
 }
 function profileLink(card) {
   const link = node("a","profile-link","프로필 링크");
@@ -364,6 +420,11 @@ function renderGraph(stage) {
     head.append(...identity(card));
     const edit = node("span","edit-icon");
     edit.innerHTML = icon("edit");
+    if (card.locked) {
+      element.classList.add("is-locked");
+      element.setAttribute("aria-label",card.name+" 인물 편집 · 위치 잠김");
+      edit.prepend(lockIndicator());
+    }
     element.append(head,edit,node("span","desc",card.desc));
     if (card.npc) element.append(node("span","npc-badge","NPC"));
     element.onclick = () => openCard(card);
@@ -443,13 +504,18 @@ function renderLabels(stage) {
     bounds.height = Math.max(bounds.height,label.y+labelHeight+12);
     const item = node("button","annotation",label.text);
     item.title = label.text + " · 클릭해 편집, 끌어서 이동";
-    item.setAttribute("aria-label",label.text+" 텍스트 편집");
+    item.setAttribute("aria-label",label.text+" 텍스트 편집"+(label.locked ? " · 위치 잠김" : ""));
+    if (label.locked) {
+      item.classList.add("is-locked");
+      item.append(lockIndicator());
+    }
     item.onclick = () => openLabel(label);
     const entry = registerItem("label",label,label.x,label.y,labelWidth,labelHeight,item);
     item.onkeydown = event => {
       const offsets = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
       if (!Object.hasOwn(offsets,event.key)) return;
       event.preventDefault();
+      if (label.locked) return;
       const [dx,dy] = offsets[event.key];
       label.x = coordinate(label.x+dx*12);
       label.y = coordinate(label.y+dy*12);
@@ -553,7 +619,8 @@ canvas.addEventListener("pointermove",event => {
   if (!gesture.moved) {
     gesture.moved = true;
     canvas.setPointerCapture(event.pointerId);
-    if (gesture.handle) {
+    if (gesture.entry?.item.locked) gesture.blocked = true;
+    else if (gesture.handle) {
       const svg = $("stage").querySelector(".edges");
       gesture.overlay = document.createElementNS(ns,"path");
       gesture.overlay.setAttribute("class","draft-edge");
@@ -563,7 +630,7 @@ canvas.addEventListener("pointermove",event => {
         group.clear();
         group.add(gesture.entry.key);
       }
-      gesture.items = [...movable.values()].filter(entry => group.has(entry.key)).map(entry => ({entry,x:entry.x,y:entry.y}));
+      gesture.items = [...movable.values()].filter(entry => group.has(entry.key) && !entry.item.locked).map(entry => ({entry,x:entry.x,y:entry.y}));
       gesture.overlay = node("div","snap-guide");
       $("stage").append(gesture.overlay);
       paintSelection();
@@ -572,6 +639,7 @@ canvas.addEventListener("pointermove",event => {
       $("stage").append(gesture.overlay);
     }
   }
+  if (gesture.blocked) return;
   if (gesture.handle) {
     const source = movable.get(gesture.handle.dataset.endpoint);
     const target = document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-item],.handle");
@@ -607,7 +675,7 @@ function moveGesture(dx,dy,free) {
   if (!free) for (const item of items) {
     if (item.entry.kind !== "card") continue;
     for (const other of positions.values()) {
-      if (group.has(other.key)) continue;
+      if (group.has(other.key) && !other.item.locked) continue;
       const delta = other.y-item.y;
       if (delta >= -minY && delta <= 100000-maxY && Math.abs(delta-shiftY) < distance) {
         distance = Math.abs(delta-shiftY);
@@ -653,7 +721,7 @@ function finishGesture(event,commit) {
   }
   suppressClick = true;
   setTimeout(() => { suppressClick = false; },0);
-  completed.overlay.remove();
+  completed.overlay?.remove();
   if (completed.handle && completed.target) {
     const endpoints = [entryEndpoint(movable.get(completed.handle.dataset.endpoint)),entryEndpoint(completed.target)];
     const kind = completed.handle.dataset.handle;
@@ -732,6 +800,7 @@ function openCard(card) {
   $("desc").value = card?.desc ?? "";
   $("profile-url").value = card?.profileUrl ?? "";
   $("npc").checked = card?.npc === true;
+  $("card-locked").checked = card?.locked === true;
   $("use-card-color").checked = !!card?.color;
   $("card-color").value = card?.color || "#f4f6ff";
   $("card-color").disabled = !$("use-card-color").checked;
@@ -805,12 +874,22 @@ $("card-form").onsubmit = event => {
     $("profile-url").focus();
     return;
   }
-  const card = {...data.cards.find(item => item.id === id),id,name,profileUrl,role:$("role").value.trim(),desc:$("desc").value.trim(),photo,npc:$("npc").checked,color:$("use-card-color").checked ? $("card-color").value : ""};
+  const card = {...data.cards.find(item => item.id === id),id,name,profileUrl,locked:$("card-locked").checked,role:$("role").value.trim(),desc:$("desc").value.trim(),photo,npc:$("npc").checked,color:$("use-card-color").checked ? $("card-color").value : ""};
   data = {...data,cards:editing ? data.cards.map(item => item.id === id ? card : item) : [...data.cards,card]};
   selected = id;
   $("card-dialog").close();
-  persist();
+  const location = positions.get(id);
+  if (card.locked && location) {
+    card.x = location.x;
+    card.y = location.y;
+  }
   render();
+  if (card.locked && !location) {
+    const initial = positions.get(id);
+    card.x = initial.x;
+    card.y = initial.y;
+  }
+  persist();
   positions.get(id)?.element.scrollIntoView({block:"nearest",inline:"nearest"});
 };
 $("delete-card").onclick = () => {
@@ -881,6 +960,7 @@ function openLabel(label) {
   editingLabel = label?.id ?? "";
   $("text-title").textContent = label ? "텍스트 편집" : "텍스트 추가";
   $("text-value").value = label?.text ?? "";
+  $("text-locked").checked = label?.locked === true;
   $("delete-text").hidden = !label;
   $("text-error").textContent = "";
   $("text-dialog").showModal();
@@ -891,8 +971,9 @@ $("text-form").onsubmit = event => {
   event.preventDefault();
   const text = $("text-value").value.trim();
   if (!text) { $("text-error").textContent = "텍스트를 입력해 주세요."; return; }
+  const locked = $("text-locked").checked;
   if (editingLabel) {
-    data.labels = data.labels.map(label => label.id === editingLabel ? {...label,text} : label);
+    data.labels = data.labels.map(label => label.id === editingLabel ? {...label,text,locked} : label);
   } else {
     const id = crypto.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
     const columns = Math.max(1,Math.min(3,Math.floor(($("canvas").clientWidth/zoom-12)/(labelWidth+12))));
@@ -902,7 +983,7 @@ $("text-form").onsubmit = event => {
       y = 10 + Math.floor(index/columns)*(labelHeight+10);
       index++;
     } while (data.labels.some(label => Math.abs(label.x-x)<labelWidth && Math.abs(label.y-y)<labelHeight));
-    data = {...data,labels:[...data.labels,{id,text,x,y}]};
+    data = {...data,labels:[...data.labels,{id,text,x,y,locked}]};
   }
   $("text-dialog").close();
   persist();
@@ -1009,17 +1090,18 @@ function placeRows(rows,outgoing,incoming) {
       let column = parents.length === 1 && outgoing.get(parent).length === 1 && parentColumn?.level < level
         ? parentColumn.group : null;
       if (!column) {
-        column = {centers:[], successors:[], x:0};
+        column = {centers:[], fixedCenters:[], successors:[], x:0};
         columns.push(column);
       }
       column.centers.push(entry.x+entry.width/2);
+      if (entry.item.locked) column.fixedCenters.push(entry.x+entry.width/2);
       entryColumn.set(entry,{group:column,level,y});
     }
     y += Math.max(...entries.map(entry => entry.height))+56;
   }
 
   // Keep one horizontal position per chain, with room for neighbors on any of its rows.
-  for (const column of columns) column.x = middle(column.centers);
+  for (const column of columns) column.x = middle(column.fixedCenters.length ? column.fixedCenters : column.centers);
   columns.sort((a,b) => a.x-b.x);
   const order = new Map(columns.map((column,index) => [column,index]));
   for (const entries of rows) {
@@ -1038,8 +1120,10 @@ function placeRows(rows,outgoing,incoming) {
   const positioned = [...entryColumn].map(([entry,{group,y}]) => ({
     entry,x:group.x-entry.width/2,y,width:entry.width,height:entry.height
   }));
-  const shiftX = middle(positioned.map(item => item.entry.x-item.x));
-  const shiftY = middle(positioned.map(item => item.entry.y-item.y));
+  const fixed = positioned.filter(item => item.entry.item.locked);
+  const references = fixed.length ? fixed : positioned;
+  const shiftX = middle(references.map(item => item.entry.x-item.x));
+  const shiftY = middle(references.map(item => item.entry.y-item.y));
   for (const item of positioned) {
     item.x += shiftX;
     item.y += shiftY;
@@ -1061,6 +1145,8 @@ function looseCardGrid(entries) {
   return grid;
 }
 function packLayout(items,occupied) {
+  items = items.filter(item => !item.entry.item.locked);
+  if (!items.length) return;
   const left = Math.min(...items.map(item => item.x));
   const top = Math.min(...items.map(item => item.y));
   const width = Math.max(...items.map(item => item.x+item.width))-left;
@@ -1074,7 +1160,10 @@ function packLayout(items,occupied) {
   candidates.sort(([ax,ay],[bx,by]) => Math.hypot(ax-left,ay-top)-Math.hypot(bx-left,by-top));
   const [bestX,bestY] = candidates.find(([cx,cy]) =>
     cx >= 0 && cy >= 0 && occupied.every(box =>
-      !overlap(cx-gap,cy-gap,cx+width+gap,cy+height+gap,box)
+      items.every(item => {
+        const ix = item.x+cx-left, iy = item.y+cy-top;
+        return !overlap(ix-gap,iy-gap,ix+item.width+gap,iy+item.height+gap,box);
+      })
     )
   ) ?? [x,Math.max(y,...occupied.map(box => box.y+box.height+gap))];
   occupied.push({x:bestX,y:bestY,width,height});
@@ -1102,8 +1191,8 @@ function arrangeGraph() {
     neighbors.get(end).add(start);
   }
   const groups = connectedGroups(neighbors);
-  const occupied = [];
-  const looseCards = groups.filter(group => group.length === 1 && group[0].kind === "card").map(([entry]) => entry);
+  const occupied = entries.filter(entry => entry.item.locked).map(entryBox);
+  const looseCards = groups.filter(group => group.length === 1 && group[0].kind === "card" && !group[0].item.locked).map(([entry]) => entry);
   const useGrid = looseCards.length >= 3 && Math.max(...looseCards.map(entry => entry.y))-Math.min(...looseCards.map(entry => entry.y)) < cardHeight/2;
   // Leave standalone labels near their current positions before placing the connected groups.
   for (const [entry] of groups.filter(group => group.length === 1 && group[0].kind === "label")) {
@@ -1376,6 +1465,7 @@ async function start() {
       }
     }
   }
+  markHistory(false);
   render();
   fit();
   if (mobileLayout.matches && zoom < .8 && (data.cards.length || data.labels.length)) {

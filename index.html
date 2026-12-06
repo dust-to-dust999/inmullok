@@ -55,15 +55,16 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 #published-content{flex:1;min-height:0;min-width:0;display:flex}
 .public-canvas{max-width:none;margin:0;padding:0;min-width:0;min-height:0;display:flex;overscroll-behavior:contain}
 .public-canvas:focus-visible{outline:2px solid #a8b9f1;outline-offset:-2px}
-.public-chart{position:relative;flex:none;margin:auto}
-.public-chart .card,.public-chart .annotation{cursor:default}
+.public-chart-space{position:relative;flex:none;margin:auto;overflow:hidden}
+.public-chart{position:absolute;inset:0 auto auto 0;transform-origin:top left}
+.public-chart .card,.public-chart .annotation{cursor:default;touch-action:auto}
 .public-chart .card{padding-right:13px}
 .public-chart .annotation{display:grid;place-items:center}
 .public-chart .annotation span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .public-empty{margin:auto;padding:20px;text-align:center;color:var(--muted)}
 .site-button{display:inline-flex;align-items:center;min-height:39px;padding:7px 12px;border:1px solid var(--border);border-radius:9px;color:#f2f5ff;background:#202f51;text-decoration:none;font-size:14px;font-weight:650}
 .site-button:hover{background:#2c406b}.site-button:focus-visible{outline:3px solid #8b7df0;outline-offset:3px}
-.site-status{position:absolute;right:16px;bottom:12px;z-index:4;margin:0;padding:5px 8px;border-radius:6px;background:#101a33e6;color:var(--muted);font-size:12px;pointer-events:none}.site-status:empty{display:none}
+.site-status{position:absolute;left:16px;bottom:12px;z-index:4;margin:0;padding:5px 8px;border-radius:6px;background:#101a33e6;color:var(--muted);font-size:12px;pointer-events:none}.site-status:empty{display:none}
 
 
 .card.custom-color,.card.custom-color:hover,.card.custom-color.chosen{background:var(--card-bg);color:var(--card-fg);border-color:var(--card-fg)}
@@ -76,12 +77,32 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 .stage > .profile-link{width:max-content;white-space:nowrap}
 .profile-link:hover{background:#d5e1ff}.profile-link:focus-visible{outline:2px solid #5675c1;outline-offset:2px}
 .public-chart .card .profile-link{left:13px;bottom:9px;cursor:pointer}
+
+.public-zoom{position:absolute;z-index:5;right:14px;bottom:14px;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--border);border-radius:11px;background:#172541;box-shadow:0 3px 15px #0a102966}
+.public-zoom button{min-height:40px}.public-zoom .square{width:40px;font-size:18px}
+.public-zoom output{min-width:44px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.public-canvas:has(.public-chart-space){padding-bottom:62px}
+@media(max-width:760px){
+  #public-view header{padding:7px 12px;gap:9px}.public-title{font-size:18px}.public-edit{min-height:34px;padding:4px 9px}
+  .public-zoom{right:9px;bottom:9px}.site-status{left:10px;bottom:62px}
+  #editor header{padding:8px 10px;gap:6px}.brand{font-size:17px}.mark{width:29px;height:29px}.actions{gap:5px}
+  #editor .actions button,#editor .actions .site-button{min-height:33px;padding:4px 7px;font-size:12px}
+  #editor main{padding:10px 8px}.intro{gap:7px;margin-bottom:10px}.intro p{margin-top:4px;font-size:13px}
+  .workspace{grid-template-rows:105px 1fr;height:76dvh;min-height:480px}
+  .aside-head{padding:7px 8px}.aside-head h2{font-size:14px}.aside-head input{padding:5px 7px;font-size:13px}
+  .people{padding:0 5px 3px}.people .person{padding:5px}.people .avatar{width:30px;height:30px}
+  .toolbar{gap:4px;padding:5px}.toolbar-group{gap:4px}.toolbar button{min-height:33px;padding:4px 6px;font-size:12px}.toolbar .icon{width:15px;height:15px}
+  .board-footer{padding:4px 6px}.canvas-help{padding:0 6px 4px;font-size:11px}
+}
 </style>
 </head>
 <body>
 <section id="public-view" hidden>
 <header><h1 class="public-title" id="public-title">족보</h1><a class="site-button public-edit" id="edit-site" href="?edit=1">편집</a></header>
-<div id="published-content"></div><p id="public-status" class="site-status" role="status"></p>
+<div id="published-content"></div>
+<div id="public-zoom-controls" class="public-zoom" role="group" aria-label="공개 족보 확대 및 축소" hidden>
+<button id="public-zoom-out" class="square" aria-label="족보 축소">−</button><output id="public-zoom-level" aria-label="족보 배율"></output><button id="public-zoom-in" class="square" aria-label="족보 확대">＋</button><button id="public-fit">화면 맞춤</button>
+</div><p id="public-status" class="site-status" role="status"></p>
 </section>
 <div id="editor" hidden>
 <header><div class="brand"><span class="mark" id="mark"></span>인물록</div><div class="actions"><button id="import">불러오기</button><button id="export">편집 파일 내보내기</button><a class="site-button" id="open-site" href="https://dust-to-dust999.github.io/inmullok/">공개 사이트</a><button id="load-shared" hidden>최신 공개본 불러오기</button><button id="publish-file" class="primary" hidden>공용 족보 저장</button><button id="add" class="primary">＋ 인물 추가</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></header>
@@ -126,6 +147,8 @@ const hosted = location.protocol === "https:" && location.hostname === owner+".g
 const viewerMode = hosted && new URLSearchParams(location.search).get("edit") !== "1";
 let publishedETag = "", currentPublished;
 let baseRevision = null, hasDraft = false, publishing = false;
+const mobileLayout = matchMedia("(max-width: 760px)");
+let publicZoom = mobileLayout.matches ? .85 : 1;
 const coordinate = value => Math.max(0,Math.min(100000,value));
 const validColor = value => typeof value === "string" && /^#[\da-f]{6}$/i.test(value);
 const endpointKey = end => typeof end === "string" ? JSON.stringify(["card",end]) : JSON.stringify(["label",end.label]);
@@ -1130,6 +1153,7 @@ function publicContent() {
   const canvas = node("main","canvas public-canvas");
   canvas.setAttribute("aria-label","족보 족보");
   canvas.tabIndex = 0;
+  const space = node("div","public-chart-space");
   const chart = node("div","public-chart");
   chart.style.width = bounds.width+"px";
   chart.style.height = bounds.height+"px";
@@ -1162,9 +1186,43 @@ function publicContent() {
     display.append(node("span","",label.text));
     chart.append(display);
   }
-  canvas.append(chart);
+  space.append(chart);
+  canvas.append(space);
+  sizePublicChart(space,chart);
   return canvas;
 }
+function sizePublicChart(space,chart) {
+  space.style.width = bounds.width*publicZoom+"px";
+  space.style.height = bounds.height*publicZoom+"px";
+  chart.style.transform = "scale("+publicZoom+")";
+  $("public-zoom-level").value = publicZoom < .01 ? "<1%" : Math.round(publicZoom*100)+"%";
+  $("public-zoom-out").disabled = publicZoom <= .25;
+  $("public-zoom-in").disabled = publicZoom >= 2.5;
+}
+function setPublicZoom(value,fitView=false) {
+  const canvas = $("published-content").querySelector(".public-canvas");
+  const space = canvas?.querySelector(".public-chart-space");
+  if (!space) return;
+  const chart = space.firstElementChild;
+  const focusX = (canvas.scrollLeft+canvas.clientWidth/2-space.offsetLeft)/publicZoom;
+  const focusY = (canvas.scrollTop+canvas.clientHeight/2-space.offsetTop)/publicZoom;
+  publicZoom = Math.max(fitView ? Number.EPSILON : .25,Math.min(2.5,value));
+  sizePublicChart(space,chart);
+  if (fitView) {
+    canvas.scrollTo(0,0);
+  } else {
+    canvas.scrollTo(space.offsetLeft+focusX*publicZoom-canvas.clientWidth/2,
+      space.offsetTop+focusY*publicZoom-canvas.clientHeight/2);
+  }
+}
+$("public-zoom-out").onclick = () => setPublicZoom(Math.round((publicZoom-.15)*100)/100);
+$("public-zoom-in").onclick = () => setPublicZoom(Math.round((publicZoom+.15)*100)/100);
+$("public-fit").onclick = () => {
+  const canvas = $("published-content").querySelector(".public-canvas");
+  if (!canvas || !bounds.width || !bounds.height) return;
+  const padding = parseFloat(getComputedStyle(canvas).paddingBottom) || 0;
+  setPublicZoom(Math.min(1,(canvas.clientWidth-2)/bounds.width,(canvas.clientHeight-padding-2)/bounds.height),true);
+};
 async function readPublished() {
   const response = await fetch(sharedEndpoint,{
     cache:"no-store",signal:AbortSignal.timeout(12000),
@@ -1180,7 +1238,9 @@ async function readPublished() {
 function renderPublished() {
   render();
   $("public-title").textContent = $("family-title").textContent;
-  if (data.cards.length || data.labels.length) $("published-content").replaceChildren(publicContent());
+  const hasContent = !!(data.cards.length || data.labels.length);
+  $("public-zoom-controls").hidden = !hasContent;
+  if (hasContent) $("published-content").replaceChildren(publicContent());
   else {
     const main = node("main","canvas public-canvas");
     main.append(node("p","public-empty","아직 게시된 족보가 없습니다."));
@@ -1197,7 +1257,8 @@ async function refreshPublished() {
       const previous = $("published-content").querySelector(".canvas");
       const left = previous?.scrollLeft ?? 0, top = previous?.scrollTop ?? 0;
       renderPublished();
-      $("published-content").querySelector(".canvas").scrollTo(left,top);
+      const canvas = $("published-content").querySelector(".canvas");
+      canvas.scrollTo(previous ? left : Math.max(0,(canvas.scrollWidth-canvas.clientWidth)/2),top);
       shownRevision = revision;
     }
     const updated = latest?.publishedAt && new Date(latest.publishedAt);
@@ -1317,12 +1378,17 @@ async function start() {
   }
   render();
   fit();
+  if (mobileLayout.matches && zoom < .8 && (data.cards.length || data.labels.length)) {
+    zoom = .8;
+    scale();
+  }
   new ResizeObserver(() => { if (data.cards.length || data.labels.length) scale(); }).observe($("canvas"));
 }
 start();
 </script>
 </body>
 </html>
+
 
 
 

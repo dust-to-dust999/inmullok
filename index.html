@@ -259,9 +259,9 @@ function render() {
   $("count").textContent = data.cards.length;
   $("totals").textContent = "인물 " + data.cards.length + "명 · 연결 " + data.links.length + "개";
   $("connect").disabled = data.cards.length + data.labels.length < 2;
-  $("align").disabled = !data.cards.length;
-  $("publish-file").disabled = publishing;
   const hasContent = !!(data.cards.length || data.labels.length);
+  $("align").disabled = !hasContent;
+  $("publish-file").disabled = publishing;
   $("empty").hidden = hasContent;
   $("sizer").hidden = !hasContent;
   bounds = {width:0,height:0};
@@ -304,7 +304,7 @@ function renderGraph(stage) {
   for (const card of data.cards) (groups[levels.get(card.id)] ??= []).push(card);
   const width = Math.max(...groups.filter(Boolean).map(group => group.length))*column - (column-cardWidth) + pad*2;
   const top = pad + (data.labels.length ? 24 : 0);
-  bounds = {width,height:(groups.length-1)*row+cardHeight+pad+top};
+
   const unplaced = [];
   groups.forEach((group,level) => group.forEach((card,index) => {
     const x = card.x ?? (width-(group.length-1)*column-cardWidth)/2+index*column;
@@ -827,8 +827,153 @@ $("delete-text").onclick = () => {
 document.querySelectorAll("[data-close]").forEach(button => button.onclick = () => button.closest("dialog").close());
 $("search").oninput = renderPeople;
 $("add").onclick = $("empty-add").onclick = () => openCard();
+function appearanceOrder(a,b) {
+  return a.y-b.y || a.x-b.x;
+}
+function middle(values) {
+  const sorted = [...values].sort((a,b) => a-b);
+  const halfway = Math.floor(sorted.length/2);
+  return sorted.length%2 ? sorted[halfway] : (sorted[halfway-1]+sorted[halfway])/2;
+}
+function connectedGroups(neighbors) {
+  const pending = new Set(neighbors.keys());
+  const groups = [];
+  while (pending.size) {
+    const first = pending.values().next().value;
+    pending.delete(first);
+    const component = [first];
+    for (const entry of component) {
+      for (const next of neighbors.get(entry)) {
+        if (pending.delete(next)) component.push(next);
+      }
+    }
+    groups.push(component);
+  }
+  return groups;
+}
+function relationRows(entries,outgoing) {
+  const state = new Map();
+  const finished = [];
+  const forward = new Map(entries.map(entry => [entry,[]]));
+  // Drop only DFS back edges from the layout calculation. The original connections stay visible.
+  for (const first of [...entries].sort(appearanceOrder)) {
+    if (state.has(first)) continue;
+    const stack = [{entry:first,edges:outgoing.get(first).values()}];
+    state.set(first,1);
+    while (stack.length) {
+      const frame = stack.at(-1);
+      const next = frame.edges.next();
+      if (next.done) {
+        stack.pop();
+        state.set(frame.entry,2);
+        finished.push(frame.entry);
+      } else if (state.get(next.value) !== 1) {
+        forward.get(frame.entry).push(next.value);
+        if (!state.has(next.value)) {
+          state.set(next.value,1);
+          stack.push({entry:next.value,edges:outgoing.get(next.value).values()});
+        }
+      }
+    }
+  }
+  const depth = new Map(entries.map(entry => [entry,0]));
+  const rows = [];
+  for (const entry of finished.reverse()) {
+    const level = depth.get(entry);
+    (rows[level] ??= []).push(entry);
+    for (const next of forward.get(entry)) depth.set(next,Math.max(depth.get(next),level+1));
+  }
+  return rows;
+}
+function placeRows(rows) {
+  const result = [];
+  let y = 0;
+  for (const entries of rows) {
+    const current = [...entries].sort((a,b) => a.x-b.x || a.y-b.y);
+    let nextX = -Infinity;
+    const placed = current.map(entry => {
+      const x = Math.max(entry.x,nextX);
+      nextX = x+entry.width+44;
+      return {entry,x,y,width:entry.width,height:entry.height};
+    });
+    const correction = middle(placed.map(item => item.x-item.entry.x));
+    for (const item of placed) {
+      item.x -= correction;
+      result.push(item);
+    }
+    y += Math.max(...current.map(entry => entry.height))+56;
+  }
+  const top = middle(result.map(item => item.entry.y-item.y));
+  for (const item of result) item.y += top;
+  return result;
+}
+function looseCardGrid(entries) {
+  const ordered = [...entries].sort((a,b) => a.x-b.x || a.y-b.y);
+  const columns = Math.ceil(Math.sqrt(ordered.length));
+  const grid = ordered.map((entry,index) => ({
+    entry,x:index%columns*column,y:Math.floor(index/columns)*row,width:entry.width,height:entry.height
+  }));
+  const shiftX = middle(grid.map(item => item.entry.x-item.x));
+  const shiftY = middle(grid.map(item => item.entry.y-item.y));
+  for (const item of grid) {
+    item.x += shiftX;
+    item.y += shiftY;
+  }
+  return grid;
+}
+function packLayout(items,occupied) {
+  const left = Math.min(...items.map(item => item.x));
+  const top = Math.min(...items.map(item => item.y));
+  const width = Math.max(...items.map(item => item.x+item.width))-left;
+  const height = Math.max(...items.map(item => item.y+item.height))-top;
+  const x = Math.max(pad,left), y = Math.max(pad,top), gap = 36;
+  const candidates = [[x,y]];
+  for (const box of occupied) {
+    candidates.push([box.x+box.width+gap,y],[box.x-width-gap,y],
+      [x,box.y+box.height+gap],[x,box.y-height-gap]);
+  }
+  candidates.sort(([ax,ay],[bx,by]) => Math.hypot(ax-left,ay-top)-Math.hypot(bx-left,by-top));
+  const [bestX,bestY] = candidates.find(([cx,cy]) =>
+    cx >= 0 && cy >= 0 && occupied.every(box =>
+      !overlap(cx-gap,cy-gap,cx+width+gap,cy+height+gap,box)
+    )
+  ) ?? [x,Math.max(y,...occupied.map(box => box.y+box.height+gap))];
+  occupied.push({x:bestX,y:bestY,width,height});
+  for (const item of items) {
+    item.entry.item.x = coordinate(Math.round(item.x+bestX-left));
+    item.entry.item.y = coordinate(Math.round(item.y+bestY-top));
+  }
+}
+function arrangeGraph() {
+  const entries = [...movable.values()];
+  const neighbors = new Map(entries.map(entry => [entry,new Set()]));
+  const outgoing = new Map(entries.map(entry => [entry,[]]));
+  for (const [from,to] of data.links) {
+    const start = endpointEntry(from), end = endpointEntry(to);
+    outgoing.get(start).push(end);
+    neighbors.get(start).add(end);
+    neighbors.get(end).add(start);
+  }
+  const groups = connectedGroups(neighbors);
+  const occupied = [];
+  const looseCards = groups.filter(group => group.length === 1 && group[0].kind === "card").map(([entry]) => entry);
+  const useGrid = looseCards.length >= 3 && Math.max(...looseCards.map(entry => entry.y))-Math.min(...looseCards.map(entry => entry.y)) < cardHeight/2;
+  // Leave standalone labels near their current positions before placing the connected groups.
+  for (const [entry] of groups.filter(group => group.length === 1 && group[0].kind === "label")) {
+    packLayout([entryBox(entry)],occupied);
+  }
+  groups.sort((a,b) => b.length-a.length || appearanceOrder(a[0],b[0]));
+  for (const group of groups) {
+    if (group.length > 1) packLayout(placeRows(relationRows(group,outgoing)),occupied);
+    else if (!useGrid && group[0].kind === "card") packLayout([entryBox(group[0])],occupied);
+  }
+  if (useGrid) packLayout(looseCardGrid(looseCards),occupied);
+}
+function entryBox(entry) {
+  return {entry,x:entry.x,y:entry.y,width:entry.width,height:entry.height};
+}
 $("align").onclick = () => {
-  data = {...data,cards:data.cards.map(({x,y,...card}) => card)};
+  arrangeGraph();
   persist();
   render();
   fit();

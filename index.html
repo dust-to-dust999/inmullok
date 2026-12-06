@@ -118,7 +118,9 @@ const repoPath = "/repos/"+owner+"/"+repository;
 const apiOrigin = "https://api.github.com";
 const hosted = location.protocol === "https:" && location.hostname === owner+".github.io" && location.pathname.startsWith("/"+repository+"/");
 const viewerMode = hosted && new URLSearchParams(location.search).get("edit") !== "1";
-const dataUrl = "https://raw.githubusercontent.com/"+owner+"/"+repository+"/"+liveBranch+"/site-data.json";
+const rawOrigin = "https://raw.githubusercontent.com/"+owner+"/"+repository+"/";
+let currentCommit, currentPublished;
+const viewerStarted = Date.now();
 let baseRevision = null, hasDraft = false, publishToken = "", publishing = false;
 const coordinate = value => Math.max(0,Math.min(100000,value));
 const sample = {
@@ -854,11 +856,31 @@ function publicContent() {
   return main;
 }
 async function readPublished() {
-  const response = await fetch(dataUrl+"?t="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(12000)});
-  if (response.status === 404) return null;
+  let ref = liveBranch;
+  try {
+    // Resolve the branch first so a CDN-cached branch URL cannot hide a recent save.
+    const head = await fetch(apiOrigin+repoPath+"/git/ref/heads/"+liveBranch,{
+      cache:"no-store",signal:AbortSignal.timeout(6500)
+    });
+    if (head.ok) {
+      const candidate = (await head.json()).object?.sha;
+      if (/^[a-f0-9]{40}$/.test(candidate)) ref = candidate;
+    }
+  } catch {
+    // The public branch URL still works when the GitHub API is unavailable.
+  }
+  if (ref !== liveBranch && ref === currentCommit) return currentPublished;
+  if (ref === liveBranch && currentCommit) return currentPublished;
+  const response = await fetch(rawOrigin+ref+"/site-data.json",{cache:"no-store",signal:AbortSignal.timeout(6500)});
+  if (response.status === 404 && ref === liveBranch) return null;
   if (!response.ok) throw Error("공개 데이터를 가져오지 못했습니다 ("+response.status+").");
   const payload = await response.json();
-  return {data:valid(payload),revision:payload.revision ?? null,publishedAt:payload.publishedAt};
+  const latest = {data:valid(payload),revision:payload.revision ?? null,publishedAt:payload.publishedAt};
+  if (ref !== liveBranch) {
+    currentCommit = ref;
+    currentPublished = latest;
+  }
+  return latest;
 }
 function renderPublished() {
   render();
@@ -889,7 +911,7 @@ async function refreshPublished() {
   } catch {
     $("public-status").textContent = "공개 데이터 연결을 다시 확인하고 있습니다.";
   } finally {
-    setTimeout(refreshPublished,15000);
+    setTimeout(refreshPublished,Date.now()-viewerStarted < 120000 ? 15000 : 75000);
   }
 }
 async function githubRequest(path,token,options={}) {

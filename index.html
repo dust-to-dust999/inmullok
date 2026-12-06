@@ -44,7 +44,7 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 .handle{position:absolute;z-index:3;width:18px;height:18px;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:crosshair}
 .handle::after{content:"";width:9px;height:9px;border-radius:50%;background:#253b68;border:2px solid #b7c7ff}
 .handle:hover,.handle:focus-visible{background:#5b73bd65}.handle:hover::after{background:white}
-.handle-input{opacity:.7}.edge-hit{fill:none;stroke:transparent;stroke-width:15;pointer-events:stroke;cursor:pointer}
+.handle-input{opacity:.7}.handle-left,.handle-right{width:14px;margin-left:2px}.handle-left{transform:translateX(2px)}.handle-right{transform:translateX(-2px)}.handle-left::after,.handle-right::after{border-color:#9fd9db}.edge.side-edge{stroke:#9fd9db}.edge-hit{fill:none;stroke:transparent;stroke-width:15;pointer-events:stroke;cursor:pointer}
 .edge.selected-edge{stroke:#ffda8f;stroke-width:4}.edge-hit:focus-visible+path{stroke:#ffda8f;stroke-width:4}
 .marquee,.snap-guide{position:absolute;z-index:4;pointer-events:none}.marquee{border:1px solid #bacaff;background:#92afff35}
 .snap-guide{height:0;border-top:1px dashed #a8c6ff}.draft-edge{fill:none;stroke:#d8e2ff;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
@@ -89,13 +89,13 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 <div class="toolbar"><div class="toolbar-group"><strong>관계도 편집</strong><button id="connect"></button><button id="align"></button><button id="add-text">＋ 텍스트 추가</button></div><button id="fresh" class="quiet">빈 관계도 시작</button></div>
 <div class="canvas" id="canvas" tabindex="0" aria-label="관계도 캔버스"><div class="sizer" id="sizer"><div class="stage" id="stage"></div></div><div class="placeholder" id="empty" hidden><strong>아직 인물이 없어요</strong><p>첫 인물 카드를 추가해 관계도를 시작하세요.</p><button class="primary" id="empty-add">＋ 인물 추가</button></div></div>
 <div class="board-footer"><span id="totals"></span><div class="zoom"><button id="zoom-out" class="square" aria-label="축소">−</button><output id="zoom"></output><button id="zoom-in" class="square" aria-label="확대">＋</button><button id="fit">화면 맞춤</button></div></div>
-<div class="canvas-help">연결점을 다른 카드나 텍스트로 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
+<div class="canvas-help">위아래 또는 양옆 연결점을 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
 </section>
 </div>
 <footer>편집 내용은 이 브라우저에 자동 저장됩니다. 공개 사이트의 편집 화면에서 게시하면 방문자에게 반영됩니다.</footer>
 </main>
 <dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
-<dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>시작 카드 또는 텍스트<select id="from" required></select></label><label>끝 카드 또는 텍스트<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
+<dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>연결 방향<select id="link-direction"><option value="vertical">위아래</option><option value="side">옆으로</option></select></label><label>시작 카드 또는 텍스트<select id="from" required></select></label><label>끝 카드 또는 텍스트<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
 
 <dialog id="family-dialog" aria-labelledby="family-dialog-title"><form id="family-form"><h2 id="family-dialog-title">가문 이름</h2><label>가문 이름<input id="family-name" maxlength="60" placeholder="예: 청연가"></label><div class="dialog-actions"><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
 <dialog id="text-dialog" aria-labelledby="text-title"><form id="text-form"><h2 id="text-title">텍스트 추가</h2><label>텍스트<input id="text-value" required maxlength="40" placeholder="예: 직계 / 방계 / 외인"></label><p class="error" id="text-error" role="alert"></p><div class="dialog-actions"><button id="delete-text" type="button" class="danger">텍스트 삭제</button><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
@@ -133,7 +133,13 @@ const endpointKey = end => typeof end === "string" ? JSON.stringify(["card",end]
 const entryEndpoint = entry => entry.kind === "card" ? entry.item.id : {label:entry.item.id};
 const endpointEntry = end => movable.get(endpointKey(end));
 const endpointName = entry => entry.item.name ?? entry.item.text;
-const linked = (from,to) => data.links.some(([a,b]) => endpointKey(a) === endpointKey(from) && endpointKey(b) === endpointKey(to));
+const isSide = link => link[2] === "side";
+const linkKeys = link => {
+  const keys = link.slice(0,2).map(endpointKey);
+  return JSON.stringify(isSide(link) ? ["side",...keys.sort()] : keys);
+};
+const linked = link => data.links.some(existing => linkKeys(existing) === linkKeys(link));
+const linkCaption = link => endpointName(endpointEntry(link[0]))+(isSide(link) ? " ↔ " : " → ")+endpointName(endpointEntry(link[1]));
 const sample = {
   familyName:"",
   labels:[],
@@ -173,11 +179,12 @@ function valid(payload) {
   const seen = new Set();
   const validEndpoint = end => typeof end === "string" ? ids.has(end) : !!end && labelIds.has(end.label);
   const links = payload.links.map(link => {
-    if (!Array.isArray(link) || link.length !== 2 || link.some(end => !validEndpoint(end))) throw Error("연결 데이터에 오류가 있습니다.");
-    const normalized = link.map(end => typeof end === "string" ? end : {label:end.label});
-    const keys = normalized.map(endpointKey);
-    if (keys[0] === keys[1]) throw Error("자기 자신과 연결할 수 없습니다.");
-    const key = JSON.stringify(keys);
+    if (!Array.isArray(link) || !(link.length === 2 || link.length === 3 && isSide(link)) ||
+        link.slice(0,2).some(end => !validEndpoint(end))) throw Error("연결 데이터에 오류가 있습니다.");
+    const normalized = link.slice(0,2).map(end => typeof end === "string" ? end : {label:end.label});
+    if (endpointKey(normalized[0]) === endpointKey(normalized[1])) throw Error("자기 자신과 연결할 수 없습니다.");
+    if (isSide(link)) normalized.push("side");
+    const key = linkKeys(normalized);
     if (seen.has(key)) throw Error("중복된 연결이 있습니다.");
     seen.add(key);
     return normalized;
@@ -278,8 +285,8 @@ function renderGraph(stage) {
   const incoming = new Map(data.cards.map(card => [card.id,0]));
   const outgoing = new Map(data.cards.map(card => [card.id,[]]));
   const levels = new Map(data.cards.map(card => [card.id,0]));
-  for (const [from,to] of data.links) {
-    if (typeof from !== "string" || typeof to !== "string") continue;
+  for (const [from,to,direction] of data.links) {
+    if (direction === "side" || typeof from !== "string" || typeof to !== "string") continue;
     outgoing.get(from).push(to);
     incoming.set(to,incoming.get(to)+1);
   }
@@ -341,11 +348,11 @@ function renderGraph(stage) {
   }
 }
 function addHandles(stage,entry) {
-  entry.handles = ["input","output"].map(kind => {
+  entry.handles = ["input","output","left","right"].map(kind => {
     const handle = node("button","handle handle-"+kind);
     handle.dataset.handle = kind;
     handle.dataset.endpoint = entry.key;
-    handle.title = "다른 카드나 텍스트로 끌어서 연결";
+    handle.title = (kind === "left" || kind === "right" ? "옆으로" : "위아래로")+" 끌어서 연결";
     handle.setAttribute("aria-label",endpointName(entry)+" "+handle.title);
     handle.tabIndex = -1;
     stage.append(handle);
@@ -367,8 +374,8 @@ function renderEdges(stage) {
     hit.setAttribute("class","edge-hit");
     hit.setAttribute("tabindex","0");
     hit.setAttribute("role","button");
-    hit.setAttribute("aria-label",endpointName(endpointEntry(link[0]))+" → "+endpointName(endpointEntry(link[1]))+" 연결선");
-    path.setAttribute("class","edge");
+    hit.setAttribute("aria-label",linkCaption(link)+" 연결선");
+    path.setAttribute("class",isSide(link) ? "edge side-edge" : "edge");
     path.setAttribute("aria-hidden","true");
     hit.dataset.link = index;
     hit.onclick = () => {
@@ -419,13 +426,30 @@ function registerItem(kind,item,x,y,width,height,element) {
 function place(entry) {
   entry.element.style.left = entry.x+"px";
   entry.element.style.top = entry.y+"px";
-  entry.handles?.forEach((handle,index) => {
-    handle.style.left = (entry.x+entry.width/2-9)+"px";
-    handle.style.top = (entry.y+index*entry.height-9)+"px";
+  entry.handles?.forEach(handle => {
+    const [x,y] = handlePoint(entry,handle.dataset.handle);
+    handle.style.left = (x-9)+"px";
+    handle.style.top = (y-9)+"px";
   });
+}
+function handlePoint(entry,kind) {
+  const offset = {input:[.5,0],output:[.5,1],left:[0,.5],right:[1,.5]}[kind];
+  return [entry.x+entry.width*offset[0],entry.y+entry.height*offset[1]];
+}
+function horizontalPath(start,end) {
+  const [left,right] = start.x <= end.x ? [start,end] : [end,start];
+  const [ax,ay] = handlePoint(left,"right"), [bx,by] = handlePoint(right,"left");
+  if (ay === by && ax <= bx) return ["M",ax,ay,"L",bx,by].join(" ");
+  if (ax > bx) {
+    const [cx,cy] = handlePoint(right,"right");
+    const outside = Math.max(ax,cx)+17;
+    return ["M",ax,ay,"H",outside,"V",cy,"H",cx].join(" ");
+  }
+  return ["M",ax,ay,"H",(ax+bx)/2,"V",by,"H",bx].join(" ");
 }
 function edgePath(link,straight) {
   const start = endpointEntry(link[0]), end = endpointEntry(link[1]);
+  if (isSide(link)) return horizontalPath(start,end);
   const ax = start.x+start.width/2, bx = end.x+end.width/2;
   const ay = start.y+start.height, by = end.y;
   if (straight) return ["M",ax,ay,"L",bx,by].join(" ");
@@ -438,7 +462,8 @@ function redrawEdges() {
   const svg = $("stage").querySelector(".edges");
   if (!svg) return;
   const childCounts = new Map();
-  for (const [from] of data.links) {
+  for (const [from,,direction] of data.links) {
+    if (direction === "side") continue;
     const key = endpointKey(from);
     childCounts.set(key,(childCounts.get(key) ?? 0)+1);
   }
@@ -499,13 +524,12 @@ canvas.addEventListener("pointermove",event => {
   }
   if (gesture.handle) {
     const source = movable.get(gesture.handle.dataset.endpoint);
-    const fromTop = gesture.handle.dataset.handle === "input";
     const target = document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-item],.handle");
     const targetKey = target?.dataset.endpoint ?? target?.dataset.item;
     gesture.target?.element.classList.remove("link-target");
     gesture.target = targetKey !== source.key ? movable.get(targetKey) : undefined;
     gesture.target?.element.classList.add("link-target");
-    const x = source.x+source.width/2, y = source.y+(fromTop ? 0 : source.height);
+    const [x,y] = handlePoint(source,gesture.handle.dataset.handle);
     gesture.overlay.setAttribute("d",["M",x,y,"L",next.x,next.y].join(" "));
     return;
   }
@@ -582,8 +606,10 @@ function finishGesture(event,commit) {
   completed.overlay.remove();
   if (completed.handle && completed.target) {
     const endpoints = [entryEndpoint(movable.get(completed.handle.dataset.endpoint)),entryEndpoint(completed.target)];
-    if (completed.handle.dataset.handle === "input") endpoints.reverse();
-    if (!linked(...endpoints)) {
+    const kind = completed.handle.dataset.handle;
+    if (kind === "input") endpoints.reverse();
+    if (kind === "left" || kind === "right") endpoints.push("side");
+    if (!linked(endpoints)) {
       pinCards();
       data = {...data,links:[...data.links,endpoints]};
       persist();
@@ -731,7 +757,7 @@ $("card-form").onsubmit = event => {
 };
 $("delete-card").onclick = () => {
   if (!confirm("이 인물과 인물에 연결된 선을 삭제할까요?")) return;
-  data = {...data,cards:data.cards.filter(card => card.id !== editing),links:data.links.filter(link => !link.includes(editing))};
+  data = {...data,cards:data.cards.filter(card => card.id !== editing),links:data.links.filter(([from,to]) => from !== editing && to !== editing)};
   selected = "";
   $("card-dialog").close();
   persist();
@@ -742,7 +768,7 @@ function renderLinks() {
   list.replaceChildren();
   data.links.forEach((link,index) => {
     const item = node("li");
-    const caption = endpointName(endpointEntry(link[0]))+" → "+endpointName(endpointEntry(link[1]));
+    const caption = linkCaption(link);
     const remove = node("button","quiet danger","삭제");
     remove.setAttribute("aria-label",caption+" 연결 삭제");
     remove.onclick = () => {
@@ -764,6 +790,7 @@ $("connect").onclick = () => {
   }
   if (selected && positions.has(selected)) $("from").value = endpointKey(selected);
   $("to").selectedIndex = $("from").selectedIndex === 0 ? 1 : 0;
+  $("link-direction").value = "vertical";
   $("link-error").textContent = "";
   renderLinks();
   $("link-dialog").showModal();
@@ -772,9 +799,11 @@ $("link-form").onsubmit = event => {
   event.preventDefault();
   const start = movable.get($("from").value), end = movable.get($("to").value);
   if (!start || !end || start === end) { $("link-error").textContent = "서로 다른 카드나 텍스트를 선택해 주세요."; return; }
-  const from = entryEndpoint(start), to = entryEndpoint(end);
-  if (linked(from,to)) { $("link-error").textContent = "이미 연결되어 있습니다."; return; }
-  data = {...data,links:[...data.links,[from,to]]};
+  const link = [entryEndpoint(start),entryEndpoint(end)];
+  if ($("link-direction").value === "side") link.push("side");
+  if (linked(link)) { $("link-error").textContent = "이미 연결되어 있습니다."; return; }
+  if (isSide(link)) pinCards();
+  data = {...data,links:[...data.links,link]};
   $("link-dialog").close();
   persist();
   render();
@@ -825,7 +854,7 @@ $("text-form").onsubmit = event => {
 $("delete-text").onclick = () => {
   const key = endpointKey({label:editingLabel});
   data = {...data,labels:data.labels.filter(label => label.id !== editingLabel),
-    links:data.links.filter(link => !link.some(end => endpointKey(end) === key))};
+    links:data.links.filter(([from,to]) => endpointKey(from) !== key && endpointKey(to) !== key)};
   $("text-dialog").close();
   persist();
   render();
@@ -857,14 +886,32 @@ function connectedGroups(neighbors) {
   }
   return groups;
 }
-function relationRows(entries,outgoing) {
+function relationRows(entries,outgoing,sideNeighbors) {
+  // Horizontal neighbors share a level. Rank those groups by their vertical connections.
+  const groups = connectedGroups(new Map(entries.map(entry => [entry,sideNeighbors.get(entry)])));
+  const representatives = new Map();
+  const members = new Map();
+  for (const group of groups) {
+    group.sort(appearanceOrder);
+    members.set(group[0],group);
+    for (const entry of group) representatives.set(entry,group[0]);
+  }
+  const vertical = new Map(groups.map(([first]) => [first,new Set()]));
+  for (const entry of entries) {
+    const first = representatives.get(entry);
+    for (const next of outgoing.get(entry)) {
+      const target = representatives.get(next);
+      if (target !== first) vertical.get(first).add(target);
+    }
+  }
+  entries = [...vertical.keys()];
   const state = new Map();
   const finished = [];
   const forward = new Map(entries.map(entry => [entry,[]]));
   // Drop only DFS back edges from the layout calculation. The original connections stay visible.
   for (const first of [...entries].sort(appearanceOrder)) {
     if (state.has(first)) continue;
-    const stack = [{entry:first,edges:outgoing.get(first).values()}];
+    const stack = [{entry:first,edges:vertical.get(first).values()}];
     state.set(first,1);
     while (stack.length) {
       const frame = stack.at(-1);
@@ -877,7 +924,7 @@ function relationRows(entries,outgoing) {
         forward.get(frame.entry).push(next.value);
         if (!state.has(next.value)) {
           state.set(next.value,1);
-          stack.push({entry:next.value,edges:outgoing.get(next.value).values()});
+          stack.push({entry:next.value,edges:vertical.get(next.value).values()});
         }
       }
     }
@@ -886,7 +933,7 @@ function relationRows(entries,outgoing) {
   const rows = [];
   for (const entry of finished.reverse()) {
     const level = depth.get(entry);
-    (rows[level] ??= []).push(entry);
+    (rows[level] ??= []).push(...members.get(entry));
     for (const next of forward.get(entry)) depth.set(next,Math.max(depth.get(next),level+1));
   }
   return rows;
@@ -983,10 +1030,16 @@ function arrangeGraph() {
   const neighbors = new Map(entries.map(entry => [entry,new Set()]));
   const outgoing = new Map(entries.map(entry => [entry,[]]));
   const incoming = new Map(entries.map(entry => [entry,[]]));
-  for (const [from,to] of data.links) {
+  const sideNeighbors = new Map(entries.map(entry => [entry,new Set()]));
+  for (const [from,to,direction] of data.links) {
     const start = endpointEntry(from), end = endpointEntry(to);
-    outgoing.get(start).push(end);
-    incoming.get(end).push(start);
+    if (direction === "side") {
+      sideNeighbors.get(start).add(end);
+      sideNeighbors.get(end).add(start);
+    } else {
+      outgoing.get(start).push(end);
+      incoming.get(end).push(start);
+    }
     neighbors.get(start).add(end);
     neighbors.get(end).add(start);
   }
@@ -1000,7 +1053,7 @@ function arrangeGraph() {
   }
   groups.sort((a,b) => b.length-a.length || appearanceOrder(a[0],b[0]));
   for (const group of groups) {
-    if (group.length > 1) packLayout(placeRows(relationRows(group,outgoing),outgoing,incoming),occupied);
+    if (group.length > 1) packLayout(placeRows(relationRows(group,outgoing,sideNeighbors),outgoing,incoming),occupied);
     else if (!useGrid && group[0].kind === "card") packLayout([entryBox(group[0])],occupied);
   }
   if (useGrid) packLayout(looseCardGrid(looseCards),occupied);
@@ -1260,6 +1313,7 @@ start();
 </script>
 </body>
 </html>
+
 
 
 

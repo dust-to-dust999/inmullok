@@ -70,29 +70,34 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 .card.custom-color .desc,.card.custom-color small,.card.custom-color .edit-icon{color:var(--card-fg)}
 .color-controls{display:flex;align-items:center;gap:9px;margin-bottom:13px}.color-controls .check-line{margin:0}.color-controls input[type=color]{width:44px;height:34px;padding:3px;cursor:pointer}.color-controls input[type=color]:disabled{opacity:.4;cursor:default}
 .annotation.link-target{outline:2px solid #b5c7ff;outline-offset:3px}
+
+.card.has-profile .desc{-webkit-line-clamp:1}
+.profile-link{position:absolute;z-index:2;display:inline-flex;align-items:center;height:23px;padding:1px 7px;border-radius:5px;border:1px solid #8c9cc8;background:#e9efff;color:#263963;font-size:12px;font-weight:750;text-decoration:none;touch-action:manipulation}
+.profile-link:hover{background:#d5e1ff}.profile-link:focus-visible{outline:2px solid #5675c1;outline-offset:2px}
+.public-chart .card .profile-link{left:13px;bottom:9px;cursor:pointer}
 </style>
 </head>
 <body>
 <section id="public-view" hidden>
-<header><h1 class="public-title" id="public-title">캐릭터 관계도</h1><a class="site-button public-edit" id="edit-site" href="?edit=1">편집</a></header>
+<header><h1 class="public-title" id="public-title">족보</h1><a class="site-button public-edit" id="edit-site" href="?edit=1">편집</a></header>
 <div id="published-content"></div><p id="public-status" class="site-status" role="status"></p>
 </section>
 <div id="editor" hidden>
 <header><div class="brand"><span class="mark" id="mark"></span>인물록</div><div class="actions"><button id="import">불러오기</button><button id="export">편집 파일 내보내기</button><a class="site-button" id="open-site" href="https://dust-to-dust999.github.io/inmullok/">공개 사이트</a><button id="load-shared" hidden>최신 공개본 불러오기</button><button id="publish-file" class="primary" hidden>공용 족보 저장</button><button id="add" class="primary">＋ 인물 추가</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></header>
 <main>
-<div class="intro"><div><div class="family-heading"><h1 id="family-title">캐릭터 관계도</h1><button id="edit-family" class="quiet">가문 이름 편집</button></div><p>인물의 프로필을 만들고, 관계를 선으로 연결하세요.</p></div><span id="status" class="saved" role="status"></span></div>
+<div class="intro"><div><div class="family-heading"><h1 id="family-title">족보</h1><button id="edit-family" class="quiet">가문 이름 편집</button></div><p>인물의 프로필을 만들고, 관계를 선으로 연결하세요.</p></div><span id="status" class="saved" role="status"></span></div>
 <div class="workspace">
 <aside aria-label="인물 목록"><div class="aside-head"><h2>인물 목록 <span class="count" id="count"></span></h2><input id="search" type="search" placeholder="이름 또는 직위 검색" aria-label="인물 검색"></div><div class="people" id="people"></div></aside>
-<section class="board" aria-label="관계도">
-<div class="toolbar"><div class="toolbar-group"><strong>관계도 편집</strong><button id="connect"></button><button id="align"></button><button id="add-text">＋ 텍스트 추가</button></div><button id="fresh" class="quiet">빈 관계도 시작</button></div>
-<div class="canvas" id="canvas" tabindex="0" aria-label="관계도 캔버스"><div class="sizer" id="sizer"><div class="stage" id="stage"></div></div><div class="placeholder" id="empty" hidden><strong>아직 인물이 없어요</strong><p>첫 인물 카드를 추가해 관계도를 시작하세요.</p><button class="primary" id="empty-add">＋ 인물 추가</button></div></div>
+<section class="board" aria-label="족보">
+<div class="toolbar"><div class="toolbar-group"><strong>족보 편집</strong><button id="connect"></button><button id="align"></button><button id="add-text">＋ 텍스트 추가</button></div><button id="fresh" class="quiet">빈 족보 시작</button></div>
+<div class="canvas" id="canvas" tabindex="0" aria-label="족보 캔버스"><div class="sizer" id="sizer"><div class="stage" id="stage"></div></div><div class="placeholder" id="empty" hidden><strong>아직 인물이 없어요</strong><p>첫 인물 카드를 추가해 족보를 시작하세요.</p><button class="primary" id="empty-add">＋ 인물 추가</button></div></div>
 <div class="board-footer"><span id="totals"></span><div class="zoom"><button id="zoom-out" class="square" aria-label="축소">−</button><output id="zoom"></output><button id="zoom-in" class="square" aria-label="확대">＋</button><button id="fit">화면 맞춤</button></div></div>
 <div class="canvas-help">위아래 또는 양옆 연결점을 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
 </section>
 </div>
 <footer>편집 내용은 이 브라우저에 자동 저장됩니다. 공용 족보를 저장하면 모든 방문자에게 반영됩니다.</footer>
 </main>
-<dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
+<dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 링크 (선택)<input id="profile-url" type="url" inputmode="url" maxlength="2048" placeholder="https://example.com/profile"></label><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
 <dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>연결 방향<select id="link-direction"><option value="vertical">위아래</option><option value="side">옆으로</option></select></label><label>시작 카드 또는 텍스트<select id="from" required></select></label><label>끝 카드 또는 텍스트<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
 
 <dialog id="family-dialog" aria-labelledby="family-dialog-title"><form id="family-form"><h2 id="family-dialog-title">가문 이름</h2><label>가문 이름<input id="family-name" maxlength="60" placeholder="예: 청연가"></label><div class="dialog-actions"><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
@@ -148,8 +153,17 @@ const sample = {
 let data = sample, selected = "", zoom = 1, bounds = {width:0,height:0};
 let editingLabel = "";
 let editing = "", photo = "", photoJob = 0;
+function normalizeProfileUrl(value) {
+  if (typeof value !== "string" || value.length > 2048 || !/^https?:\/\//i.test(value.trim())) return "";
+  try {
+    const url = new URL(value.trim());
+    return url.hostname && !url.username && !url.password && url.href.length <= 2048 ? url.href : "";
+  } catch {
+    return "";
+  }
+}
 function valid(payload) {
-  if (!payload || !Array.isArray(payload.cards) || !Array.isArray(payload.links)) throw Error("관계도 JSON 파일을 선택해 주세요.");
+  if (!payload || !Array.isArray(payload.cards) || !Array.isArray(payload.links)) throw Error("족보 JSON 파일을 선택해 주세요.");
   const ids = new Set();
   const cards = payload.cards.map(card => {
     if (!card || typeof card.id !== "string" || !card.id || ids.has(card.id) ||
@@ -158,6 +172,7 @@ function valid(payload) {
     return {id:card.id, name:card.name.trim().slice(0,40), role:String(card.role ?? "").slice(0,50),
       desc:String(card.desc ?? "").slice(0,300), npc:card.npc === true, color:validColor(card.color) ? card.color : "",
       ...(Number.isFinite(card.x) && Number.isFinite(card.y) ? {x:coordinate(card.x),y:coordinate(card.y)} : {}),
+      profileUrl:normalizeProfileUrl(card.profileUrl),
       photo:typeof card.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(card.photo) ? card.photo : ""};
   });
   const labelIds = new Set();
@@ -192,7 +207,7 @@ try {
     baseRevision = typeof draft.revision === "string" ? draft.revision : null;
     hasDraft = draft.dirty !== false;
   }
-  $("status").textContent = saved ? "브라우저에 저장됨" : "예시 관계도";
+  $("status").textContent = saved ? "브라우저에 저장됨" : "예시 족보";
 } catch {
   $("status").textContent = "저장 데이터를 열 수 없음";
 }
@@ -250,7 +265,7 @@ let gesture = null;
 let suppressClick = false;
 const cardWidth=206, cardHeight=126, column=247, row=182, pad=35;
 function render() {
-  $("family-title").textContent = data.familyName ? data.familyName + " 관계도" : "캐릭터 관계도";
+  $("family-title").textContent = data.familyName ? data.familyName + " 족보" : "족보";
   document.title = $("family-title").textContent + " · 인물록";
   renderPeople();
   const stage = $("stage");
@@ -272,6 +287,14 @@ function render() {
   redrawEdges();
   paintSelection();
   scale();
+}
+function profileLink(card) {
+  const link = node("a","profile-link","프로필 링크");
+  link.href = card.profileUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label",card.name+" 프로필 링크 (새 탭)");
+  return link;
 }
 function renderGraph(stage) {
 
@@ -324,6 +347,11 @@ function renderGraph(stage) {
     positions.set(card.id,entry);
     if (card.x === undefined) unplaced.push(entry);
     stage.append(element);
+    if (card.profileUrl) {
+      element.classList.add("has-profile");
+      entry.profile = profileLink(card);
+      stage.append(entry.profile);
+    }
   }));
   if (unplaced.length < positions.size) {
     const occupied = [...positions.values()].filter(entry => entry.item.x !== undefined);
@@ -420,6 +448,10 @@ function registerItem(kind,item,x,y,width,height,element) {
 function place(entry) {
   entry.element.style.left = entry.x+"px";
   entry.element.style.top = entry.y+"px";
+  if (entry.profile) {
+    entry.profile.style.left = (entry.x+13)+"px";
+    entry.profile.style.top = (entry.y+entry.height-32)+"px";
+  }
   entry.handles?.forEach(handle => {
     const [x,y] = handlePoint(entry,handle.dataset.handle);
     handle.style.left = (x-9)+"px";
@@ -480,7 +512,7 @@ function point(event) {
 }
 const canvas = $("canvas");
 canvas.addEventListener("pointerdown",event => {
-  if (!event.isPrimary || event.button !== 0 || event.target.closest(".edge-hit,.placeholder")) return;
+  if (!event.isPrimary || event.button !== 0 || event.target.closest(".edge-hit,.placeholder,.profile-link")) return;
   const handle = event.target.closest(".handle");
   const item = event.target.closest("[data-item]");
   if (!handle && !item && (event.pointerType === "touch" || !movable.size)) return;
@@ -674,6 +706,7 @@ function openCard(card) {
   $("name").value = card?.name ?? "";
   $("role").value = card?.role ?? "";
   $("desc").value = card?.desc ?? "";
+  $("profile-url").value = card?.profileUrl ?? "";
   $("npc").checked = card?.npc === true;
   $("use-card-color").checked = !!card?.color;
   $("card-color").value = card?.color || "#f4f6ff";
@@ -741,7 +774,14 @@ $("card-form").onsubmit = event => {
   const name = $("name").value.trim();
   if (!name) { $("card-error").textContent = "이름을 입력해 주세요."; return; }
   const id = editing || crypto.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
-  const card = {...data.cards.find(item => item.id === id),id,name,role:$("role").value.trim(),desc:$("desc").value.trim(),photo,npc:$("npc").checked,color:$("use-card-color").checked ? $("card-color").value : ""};
+  const enteredUrl = $("profile-url").value.trim();
+  const profileUrl = normalizeProfileUrl(enteredUrl);
+  if (enteredUrl && !profileUrl) {
+    $("card-error").textContent = "http:// 또는 https://로 시작하는 프로필 주소를 입력해 주세요.";
+    $("profile-url").focus();
+    return;
+  }
+  const card = {...data.cards.find(item => item.id === id),id,name,profileUrl,role:$("role").value.trim(),desc:$("desc").value.trim(),photo,npc:$("npc").checked,color:$("use-card-color").checked ? $("card-color").value : ""};
   data = {...data,cards:editing ? data.cards.map(item => item.id === id ? card : item) : [...data.cards,card]};
   selected = id;
   $("card-dialog").close();
@@ -1065,7 +1105,7 @@ $("fit").onclick = fit;
 $("zoom-in").onclick = () => { zoom = Math.min(2,zoom+.15); scale(); };
 $("zoom-out").onclick = () => { zoom = Math.max(.25,zoom-.15); scale(); };
 $("fresh").onclick = () => {
-  if ((data.cards.length || data.labels.length || data.familyName) && !confirm("현재 관계도를 지우고 빈 관계도를 시작할까요? 필요하면 먼저 내보내세요.")) return;
+  if ((data.cards.length || data.labels.length || data.familyName) && !confirm("현재 족보를 지우고 빈 족보를 시작할까요? 필요하면 먼저 내보내세요.")) return;
   data = {cards:[],links:[],labels:[],familyName:""};
   group.clear();
   activeLink = null;
@@ -1087,7 +1127,7 @@ $("export").onclick = () => {
 };
 function publicContent() {
   const canvas = node("main","canvas public-canvas");
-  canvas.setAttribute("aria-label","족보 관계도");
+  canvas.setAttribute("aria-label","족보 족보");
   canvas.tabIndex = 0;
   const chart = node("div","public-chart");
   chart.style.width = bounds.width+"px";
@@ -1107,6 +1147,10 @@ function publicContent() {
     display.append(item.querySelector(".person").cloneNode(true));
     if (card.npc) display.append(node("span","npc-badge","NPC"));
     if (card.desc) display.append(node("span","desc",card.desc));
+    if (card.profileUrl) {
+      display.classList.add("has-profile");
+      display.append(profileLink(card));
+    }
     chart.append(display);
   }
   for (const label of data.labels) {
@@ -1138,7 +1182,7 @@ function renderPublished() {
   if (data.cards.length || data.labels.length) $("published-content").replaceChildren(publicContent());
   else {
     const main = node("main","canvas public-canvas");
-    main.append(node("p","public-empty","아직 게시된 관계도가 없습니다."));
+    main.append(node("p","public-empty","아직 게시된 족보가 없습니다."));
     $("published-content").replaceChildren(main);
   }
 }
@@ -1231,7 +1275,7 @@ $("import-file").onchange = async event => {
   if (!file) return;
   try {
     const next = valid(JSON.parse(await file.text()));
-    if ((data.cards.length || data.labels.length || data.familyName) && !confirm("불러온 파일로 현재 관계도를 바꿀까요?")) return;
+    if ((data.cards.length || data.labels.length || data.familyName) && !confirm("불러온 파일로 현재 족보를 바꿀까요?")) return;
     data = next;
     group.clear();
     activeLink = null;
@@ -1278,6 +1322,7 @@ start();
 </script>
 </body>
 </html>
+
 
 
 

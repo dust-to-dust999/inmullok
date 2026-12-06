@@ -67,6 +67,11 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 .site-button:hover{background:#2c406b}.site-button:focus-visible{outline:3px solid #8b7df0;outline-offset:3px}
 .site-status{margin:12px auto;padding:0 16px;max-width:1280px;color:var(--muted);font-size:14px}
 .token-help{font-size:13px;color:var(--muted)}.token-help a{color:#c7d2ff}
+
+.card.custom-color,.card.custom-color:hover,.card.custom-color.chosen{background:var(--card-bg);color:var(--card-fg);border-color:var(--card-fg)}
+.card.custom-color .desc,.card.custom-color small,.card.custom-color .edit-icon{color:var(--card-fg)}
+.color-controls{display:flex;align-items:center;gap:9px;margin-bottom:13px}.color-controls .check-line{margin:0}.color-controls input[type=color]{width:44px;height:34px;padding:3px;cursor:pointer}.color-controls input[type=color]:disabled{opacity:.4;cursor:default}
+.annotation.link-target{outline:2px solid #b5c7ff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -84,13 +89,13 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 <div class="toolbar"><div class="toolbar-group"><strong>관계도 편집</strong><button id="connect"></button><button id="align"></button><button id="add-text">＋ 텍스트 추가</button></div><button id="fresh" class="quiet">빈 관계도 시작</button></div>
 <div class="canvas" id="canvas" tabindex="0" aria-label="관계도 캔버스"><div class="sizer" id="sizer"><div class="stage" id="stage"></div></div><div class="placeholder" id="empty" hidden><strong>아직 인물이 없어요</strong><p>첫 인물 카드를 추가해 관계도를 시작하세요.</p><button class="primary" id="empty-add">＋ 인물 추가</button></div></div>
 <div class="board-footer"><span id="totals"></span><div class="zoom"><button id="zoom-out" class="square" aria-label="축소">−</button><output id="zoom"></output><button id="zoom-in" class="square" aria-label="확대">＋</button><button id="fit">화면 맞춤</button></div></div>
-<div class="canvas-help">연결점을 다른 카드로 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
+<div class="canvas-help">연결점을 다른 카드나 텍스트로 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
 </section>
 </div>
 <footer>편집 내용은 이 브라우저에 자동 저장됩니다. 공개 사이트의 편집 화면에서 게시하면 방문자에게 반영됩니다.</footer>
 </main>
-<dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
-<dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>위쪽 인물<select id="from" required></select></label><label>아래쪽 인물<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
+<dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
+<dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>시작 카드 또는 텍스트<select id="from" required></select></label><label>끝 카드 또는 텍스트<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
 
 <dialog id="family-dialog" aria-labelledby="family-dialog-title"><form id="family-form"><h2 id="family-dialog-title">가문 이름</h2><label>가문 이름<input id="family-name" maxlength="60" placeholder="예: 청연가"></label><div class="dialog-actions"><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
 <dialog id="text-dialog" aria-labelledby="text-title"><form id="text-form"><h2 id="text-title">텍스트 추가</h2><label>텍스트<input id="text-value" required maxlength="40" placeholder="예: 직계 / 방계 / 외인"></label><p class="error" id="text-error" role="alert"></p><div class="dialog-actions"><button id="delete-text" type="button" class="danger">텍스트 삭제</button><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
@@ -123,6 +128,12 @@ let currentCommit, currentPublished;
 const viewerStarted = Date.now();
 let baseRevision = null, hasDraft = false, publishToken = "", publishing = false;
 const coordinate = value => Math.max(0,Math.min(100000,value));
+const validColor = value => typeof value === "string" && /^#[\da-f]{6}$/i.test(value);
+const endpointKey = end => typeof end === "string" ? JSON.stringify(["card",end]) : JSON.stringify(["label",end.label]);
+const entryEndpoint = entry => entry.kind === "card" ? entry.item.id : {label:entry.item.id};
+const endpointEntry = end => movable.get(endpointKey(end));
+const endpointName = entry => entry.item.name ?? entry.item.text;
+const linked = (from,to) => data.links.some(([a,b]) => endpointKey(a) === endpointKey(from) && endpointKey(b) === endpointKey(to));
 const sample = {
   familyName:"",
   labels:[],
@@ -146,17 +157,9 @@ function valid(payload) {
         typeof card.name !== "string" || !card.name.trim()) throw Error("인물 데이터에 오류가 있습니다.");
     ids.add(card.id);
     return {id:card.id, name:card.name.trim().slice(0,40), role:String(card.role ?? "").slice(0,50),
-      desc:String(card.desc ?? "").slice(0,300), npc:card.npc === true,
+      desc:String(card.desc ?? "").slice(0,300), npc:card.npc === true, color:validColor(card.color) ? card.color : "",
       ...(Number.isFinite(card.x) && Number.isFinite(card.y) ? {x:coordinate(card.x),y:coordinate(card.y)} : {}),
       photo:typeof card.photo === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(card.photo) ? card.photo : ""};
-  });
-  const seen = new Set();
-  const links = payload.links.map(link => {
-    if (!Array.isArray(link) || link.length !== 2 || !ids.has(link[0]) || !ids.has(link[1]) || link[0] === link[1]) throw Error("연결 데이터에 오류가 있습니다.");
-    const key = JSON.stringify(link);
-    if (seen.has(key)) throw Error("중복된 연결이 있습니다.");
-    seen.add(key);
-    return link;
   });
   const labelIds = new Set();
   const labels = Array.isArray(payload.labels) ? payload.labels.map(label => {
@@ -167,6 +170,18 @@ function valid(payload) {
     return {id:label.id,text:label.text.trim().slice(0,40),
       x:Math.min(100000,Math.max(0,label.x)),y:Math.min(100000,Math.max(0,label.y))};
   }) : [];
+  const seen = new Set();
+  const validEndpoint = end => typeof end === "string" ? ids.has(end) : !!end && labelIds.has(end.label);
+  const links = payload.links.map(link => {
+    if (!Array.isArray(link) || link.length !== 2 || link.some(end => !validEndpoint(end))) throw Error("연결 데이터에 오류가 있습니다.");
+    const normalized = link.map(end => typeof end === "string" ? end : {label:end.label});
+    const keys = normalized.map(endpointKey);
+    if (keys[0] === keys[1]) throw Error("자기 자신과 연결할 수 없습니다.");
+    const key = JSON.stringify(keys);
+    if (seen.has(key)) throw Error("중복된 연결이 있습니다.");
+    seen.add(key);
+    return normalized;
+  });
   return {cards,links,labels,familyName:typeof payload.familyName === "string" ? payload.familyName.trim().slice(0,60) : ""};
 }
 try {
@@ -243,7 +258,7 @@ function render() {
   movable.clear();
   $("count").textContent = data.cards.length;
   $("totals").textContent = "인물 " + data.cards.length + "명 · 연결 " + data.links.length + "개";
-  $("connect").disabled = data.cards.length < 2;
+  $("connect").disabled = data.cards.length + data.labels.length < 2;
   $("align").disabled = !data.cards.length;
   $("publish-file").disabled = publishing;
   const hasContent = !!(data.cards.length || data.labels.length);
@@ -252,6 +267,7 @@ function render() {
   bounds = {width:0,height:0};
   if (data.cards.length) renderGraph(stage);
   renderLabels(stage);
+  if (hasContent) renderEdges(stage);
   redrawEdges();
   paintSelection();
   scale();
@@ -263,6 +279,7 @@ function renderGraph(stage) {
   const outgoing = new Map(data.cards.map(card => [card.id,[]]));
   const levels = new Map(data.cards.map(card => [card.id,0]));
   for (const [from,to] of data.links) {
+    if (typeof from !== "string" || typeof to !== "string") continue;
     outgoing.get(from).push(to);
     incoming.set(to,incoming.get(to)+1);
   }
@@ -288,19 +305,13 @@ function renderGraph(stage) {
   const width = Math.max(...groups.filter(Boolean).map(group => group.length))*column - (column-cardWidth) + pad*2;
   const top = pad + (data.labels.length ? 24 : 0);
   bounds = {width,height:(groups.length-1)*row+cardHeight+pad+top};
-  const svg = document.createElementNS(ns,"svg");
-  svg.setAttribute("class","edges");
-  svg.setAttribute("width",bounds.width);
-  svg.setAttribute("height",bounds.height);
-  svg.setAttribute("role","group");
-  svg.setAttribute("aria-label","관계 연결선");
-  stage.append(svg);
   const unplaced = [];
   groups.forEach((group,level) => group.forEach((card,index) => {
     const x = card.x ?? (width-(group.length-1)*column-cardWidth)/2+index*column;
     const y = card.y ?? top+level*row;
     const element = node("button","card" + (selected === card.id ? " chosen" : "") + (card.npc ? " npc" : ""));
     element.setAttribute("aria-label",card.name+" 인물 편집");
+    applyCardColor(element,card);
     const head = node("span","person");
     head.append(...identity(card));
     const edit = node("span","edit-icon");
@@ -326,25 +337,37 @@ function renderGraph(stage) {
   for (const entry of positions.values()) {
     bounds.width = Math.max(bounds.width,entry.x+cardWidth+pad);
     bounds.height = Math.max(bounds.height,entry.y+cardHeight+pad);
-    entry.handles = ["input","output"].map(kind => {
-      const handle = node("button","handle handle-"+kind);
-      handle.dataset.handle = kind;
-      handle.dataset.card = entry.item.id;
-      handle.title = kind === "output" ? "다른 인물로 끌어서 연결" : "다른 인물의 연결점 놓기";
-      handle.setAttribute("aria-label",entry.item.name+" "+handle.title);
-      handle.tabIndex = -1;
-      stage.append(handle);
-      return handle;
-    });
-    place(entry);
+    addHandles(stage,entry);
   }
+}
+function addHandles(stage,entry) {
+  entry.handles = ["input","output"].map(kind => {
+    const handle = node("button","handle handle-"+kind);
+    handle.dataset.handle = kind;
+    handle.dataset.endpoint = entry.key;
+    handle.title = "다른 카드나 텍스트로 끌어서 연결";
+    handle.setAttribute("aria-label",endpointName(entry)+" "+handle.title);
+    handle.tabIndex = -1;
+    stage.append(handle);
+    return handle;
+  });
+  place(entry);
+}
+function renderEdges(stage) {
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("class","edges");
+  svg.setAttribute("width",bounds.width);
+  svg.setAttribute("height",bounds.height);
+  svg.setAttribute("role","group");
+  svg.setAttribute("aria-label","관계 연결선");
+  stage.prepend(svg);
   data.links.forEach((link,index) => {
     const hit = document.createElementNS(ns,"path");
     const path = document.createElementNS(ns,"path");
     hit.setAttribute("class","edge-hit");
     hit.setAttribute("tabindex","0");
     hit.setAttribute("role","button");
-    hit.setAttribute("aria-label",positions.get(link[0]).item.name+" → "+positions.get(link[1]).item.name+" 연결선");
+    hit.setAttribute("aria-label",endpointName(endpointEntry(link[0]))+" → "+endpointName(endpointEntry(link[1]))+" 연결선");
     path.setAttribute("class","edge");
     path.setAttribute("aria-hidden","true");
     hit.dataset.link = index;
@@ -363,7 +386,7 @@ function renderGraph(stage) {
 const labelWidth = 170, labelHeight = 36;
 function renderLabels(stage) {
   for (const label of data.labels) {
-    bounds.width = Math.max(bounds.width,label.x+labelWidth+12);
+    bounds.width = Math.max(bounds.width,label.x+labelWidth+24);
     bounds.height = Math.max(bounds.height,label.y+labelHeight+12);
     const item = node("button","annotation",label.text);
     item.title = label.text + " · 클릭해 편집, 끌어서 이동";
@@ -382,6 +405,7 @@ function renderLabels(stage) {
       movable.get(entry.key)?.element.focus();
     };
     stage.append(item);
+    addHandles(stage,entry);
   }
 }
 function registerItem(kind,item,x,y,width,height,element) {
@@ -396,18 +420,18 @@ function place(entry) {
   entry.element.style.left = entry.x+"px";
   entry.element.style.top = entry.y+"px";
   entry.handles?.forEach((handle,index) => {
-    handle.style.left = (entry.x+cardWidth/2-9)+"px";
-    handle.style.top = (entry.y+index*cardHeight-9)+"px";
+    handle.style.left = (entry.x+entry.width/2-9)+"px";
+    handle.style.top = (entry.y+index*entry.height-9)+"px";
   });
 }
 function edgePath(link) {
-  const start = positions.get(link[0]), end = positions.get(link[1]);
-  const ax = start.x+cardWidth/2, bx = end.x+cardWidth/2;
-  const ay = start.y+cardHeight, by = end.y;
+  const start = endpointEntry(link[0]), end = endpointEntry(link[1]);
+  const ax = start.x+start.width/2, bx = end.x+end.width/2;
+  const ay = start.y+start.height, by = end.y;
   const mid = (ay+by)/2;
   if (by >= ay) return ["M",ax,ay,"V",mid,"H",bx,"V",by].join(" ");
-  const side = Math.max(start.x,end.x)+cardWidth+17;
-  return ["M",ax,ay,"v",13,"H",side,"V",by-13,"H",bx,"V",by].join(" ");
+  const side = Math.max(start.x+start.width,end.x+end.width)+17;
+  return ["M",ax,ay,"v",13,"H",side,"V",Math.max(0,by-13),"H",bx,"V",by].join(" ");
 }
 function redrawEdges() {
   const svg = $("stage").querySelector(".edges");
@@ -468,14 +492,14 @@ canvas.addEventListener("pointermove",event => {
     }
   }
   if (gesture.handle) {
-    const source = positions.get(gesture.handle.dataset.card);
+    const source = movable.get(gesture.handle.dataset.endpoint);
     const fromTop = gesture.handle.dataset.handle === "input";
-    const target = document.elementFromPoint(event.clientX,event.clientY)?.closest(".card,.handle");
-    const targetId = target?.dataset.card || movable.get(target?.dataset.item)?.item.id;
+    const target = document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-item],.handle");
+    const targetKey = target?.dataset.endpoint ?? target?.dataset.item;
     gesture.target?.element.classList.remove("link-target");
-    gesture.target = targetId !== source.item.id ? positions.get(targetId) : undefined;
+    gesture.target = targetKey !== source.key ? movable.get(targetKey) : undefined;
     gesture.target?.element.classList.add("link-target");
-    const x = source.x+cardWidth/2, y = source.y+(fromTop ? 0 : cardHeight);
+    const x = source.x+source.width/2, y = source.y+(fromTop ? 0 : source.height);
     gesture.overlay.setAttribute("d",["M",x,y,"L",next.x,next.y].join(" "));
     return;
   }
@@ -551,9 +575,9 @@ function finishGesture(event,commit) {
   setTimeout(() => { suppressClick = false; },0);
   completed.overlay.remove();
   if (completed.handle && completed.target) {
-    const endpoints = [completed.handle.dataset.card,completed.target.item.id];
+    const endpoints = [entryEndpoint(movable.get(completed.handle.dataset.endpoint)),entryEndpoint(completed.target)];
     if (completed.handle.dataset.handle === "input") endpoints.reverse();
-    if (!data.links.some(link => link[0]===endpoints[0] && link[1]===endpoints[1])) {
+    if (!linked(...endpoints)) {
       pinCards();
       data = {...data,links:[...data.links,endpoints]};
       persist();
@@ -625,6 +649,9 @@ function openCard(card) {
   $("role").value = card?.role ?? "";
   $("desc").value = card?.desc ?? "";
   $("npc").checked = card?.npc === true;
+  $("use-card-color").checked = !!card?.color;
+  $("card-color").value = card?.color || "#f4f6ff";
+  $("card-color").disabled = !$("use-card-color").checked;
   $("delete-card").hidden = !card;
   $("save-card").disabled = false;
   $("card-error").textContent = "";
@@ -666,13 +693,29 @@ $("remove-photo").onclick = () => {
   $("card-error").textContent = "";
   refreshPhoto();
 };
+$("use-card-color").onchange = () => {
+  $("card-color").disabled = !$("use-card-color").checked;
+};
+function applyCardColor(element,card) {
+  if (!validColor(card.color)) return;
+  const color = [1,3,5].map(start => Number.parseInt(card.color.slice(start,start+2),16));
+  const channels = card.npc ? color.map((value,index) => Math.round(value*.7+[180,184,193][index]*.3)) : color;
+  const linear = channels.map(value => {
+    const component = value/255;
+    return component <= .04045 ? component/12.92 : ((component+.055)/1.055)**2.4;
+  });
+  const luminance = .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+  element.classList.add("custom-color");
+  element.style.setProperty("--card-bg","rgb("+channels.join(",")+")");
+  element.style.setProperty("--card-fg",luminance > .179 ? "#000" : "#fff");
+}
 $("card-form").onsubmit = event => {
   event.preventDefault();
   if ($("save-card").disabled) return;
   const name = $("name").value.trim();
   if (!name) { $("card-error").textContent = "이름을 입력해 주세요."; return; }
   const id = editing || crypto.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
-  const card = {...data.cards.find(item => item.id === id),id,name,role:$("role").value.trim(),desc:$("desc").value.trim(),photo,npc:$("npc").checked};
+  const card = {...data.cards.find(item => item.id === id),id,name,role:$("role").value.trim(),desc:$("desc").value.trim(),photo,npc:$("npc").checked,color:$("use-card-color").checked ? $("card-color").value : ""};
   data = {...data,cards:editing ? data.cards.map(item => item.id === id ? card : item) : [...data.cards,card]};
   selected = id;
   $("card-dialog").close();
@@ -691,10 +734,9 @@ $("delete-card").onclick = () => {
 function renderLinks() {
   const list = $("relations");
   list.replaceChildren();
-  const names = new Map(data.cards.map(card => [card.id,card.name]));
   data.links.forEach((link,index) => {
     const item = node("li");
-    const caption = names.get(link[0])+" → "+names.get(link[1]);
+    const caption = endpointName(endpointEntry(link[0]))+" → "+endpointName(endpointEntry(link[1]));
     const remove = node("button","quiet danger","삭제");
     remove.setAttribute("aria-label",caption+" 연결 삭제");
     remove.onclick = () => {
@@ -709,8 +751,12 @@ function renderLinks() {
   });
 }
 $("connect").onclick = () => {
-  for (const id of ["from","to"]) $(id).replaceChildren(...data.cards.map(card => new Option(card.name+(card.role ? " · "+card.role : ""),card.id)));
-  if (selected) $("from").value = selected;
+  for (const id of ["from","to"]) {
+    $(id).replaceChildren(...[...movable.values()].map(entry => new Option(
+      (entry.kind === "label" ? "텍스트 · " : "")+endpointName(entry),entry.key
+    )));
+  }
+  if (selected && positions.has(selected)) $("from").value = endpointKey(selected);
   $("to").selectedIndex = $("from").selectedIndex === 0 ? 1 : 0;
   $("link-error").textContent = "";
   renderLinks();
@@ -718,9 +764,10 @@ $("connect").onclick = () => {
 };
 $("link-form").onsubmit = event => {
   event.preventDefault();
-  const from = $("from").value, to = $("to").value;
-  if (from === to) { $("link-error").textContent = "서로 다른 인물을 선택해 주세요."; return; }
-  if (data.links.some(link => link[0]===from && link[1]===to)) { $("link-error").textContent = "이미 연결된 인물입니다."; return; }
+  const start = movable.get($("from").value), end = movable.get($("to").value);
+  if (!start || !end || start === end) { $("link-error").textContent = "서로 다른 카드나 텍스트를 선택해 주세요."; return; }
+  const from = entryEndpoint(start), to = entryEndpoint(end);
+  if (linked(from,to)) { $("link-error").textContent = "이미 연결되어 있습니다."; return; }
   data = {...data,links:[...data.links,[from,to]]};
   $("link-dialog").close();
   persist();
@@ -770,7 +817,9 @@ $("text-form").onsubmit = event => {
   $("stage").querySelectorAll(".annotation")[editingLabel ? data.labels.findIndex(label => label.id===editingLabel) : data.labels.length-1]?.scrollIntoView({block:"nearest",inline:"nearest"});
 };
 $("delete-text").onclick = () => {
-  data = {...data,labels:data.labels.filter(label => label.id !== editingLabel)};
+  const key = endpointKey({label:editingLabel});
+  data = {...data,labels:data.labels.filter(label => label.id !== editingLabel),
+    links:data.links.filter(link => !link.some(end => endpointKey(end) === key))};
   $("text-dialog").close();
   persist();
   render();
@@ -830,6 +879,7 @@ function publicContent() {
     const item = positions.get(card.id).element;
     const display = node(card.desc ? "a" : "div",card.npc ? "card npc" : "card");
     display.style.cssText = item.style.cssText;
+    applyCardColor(display,card);
     display.append(item.querySelector(".person").cloneNode(true));
     if (card.npc) display.append(node("span","npc-badge","NPC"));
     if (card.desc) {
@@ -1029,5 +1079,6 @@ start();
 </script>
 </body>
 </html>
+
 
 

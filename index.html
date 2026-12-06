@@ -50,22 +50,20 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 .snap-guide{height:0;border-top:1px dashed #a8c6ff}.draft-edge{fill:none;stroke:#d8e2ff;stroke-width:2;stroke-dasharray:6 4;pointer-events:none}
 .check-line{display:flex;align-items:center;gap:8px}.check-line input{width:16px;height:16px}
 .canvas-help{padding:0 12px 8px;background:#172541;color:var(--muted);font-size:13px}
-    .public-main{max-width:1280px}.public-main h1{margin-bottom:18px;overflow-wrap:anywhere}
-    .public-canvas{border:1px solid var(--border);border-radius:16px}
-    .public-chart{position:relative;margin-inline:auto}
-    .public-chart .card,.public-chart .annotation{cursor:default}
-    .public-chart .annotation{display:grid;place-items:center}
-    .public-chart .annotation span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-    .public-chart .card{padding-right:13px;text-decoration:none}.public-chart .card[href]{cursor:pointer}
-    .public-chart .card:focus-visible{outline:3px solid #a8b9f1;outline-offset:3px}
-    .public-profiles{margin-top:24px}.public-profiles h2{font-size:19px}
-    .public-profiles article{background:#172541;border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-top:8px;overflow-wrap:anywhere}
-    .public-profiles article:target{border-color:#a8b9f1}
-    .public-profiles h3,.public-profiles p{margin:0}.public-profiles p{margin-top:6px;white-space:pre-wrap;color:var(--muted)}
-
+#public-view{height:100dvh;display:flex;flex-direction:column;position:relative}
+#public-view header{flex:none;flex-wrap:nowrap}.public-title{font-size:clamp(19px,3vw,27px);overflow-wrap:anywhere}.public-edit{white-space:nowrap}
+#published-content{flex:1;min-height:0;min-width:0;display:flex}
+.public-canvas{max-width:none;margin:0;padding:0;min-width:0;min-height:0;display:flex;overscroll-behavior:contain}
+.public-canvas:focus-visible{outline:2px solid #a8b9f1;outline-offset:-2px}
+.public-chart{position:relative;flex:none;margin:auto}
+.public-chart .card,.public-chart .annotation{cursor:default}
+.public-chart .card{padding-right:13px}
+.public-chart .annotation{display:grid;place-items:center}
+.public-chart .annotation span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.public-empty{margin:auto;padding:20px;text-align:center;color:var(--muted)}
 .site-button{display:inline-flex;align-items:center;min-height:39px;padding:7px 12px;border:1px solid var(--border);border-radius:9px;color:#f2f5ff;background:#202f51;text-decoration:none;font-size:14px;font-weight:650}
 .site-button:hover{background:#2c406b}.site-button:focus-visible{outline:3px solid #8b7df0;outline-offset:3px}
-.site-status{margin:12px auto;padding:0 16px;max-width:1280px;color:var(--muted);font-size:14px}
+.site-status{position:absolute;right:16px;bottom:12px;z-index:4;margin:0;padding:5px 8px;border-radius:6px;background:#101a33e6;color:var(--muted);font-size:12px;pointer-events:none}.site-status:empty{display:none}
 
 
 .card.custom-color,.card.custom-color:hover,.card.custom-color.chosen{background:var(--card-bg);color:var(--card-fg);border-color:var(--card-fg)}
@@ -76,7 +74,7 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 </head>
 <body>
 <section id="public-view" hidden>
-<header><div class="brand">인물록</div><div class="actions"><a class="site-button" id="edit-site" href="?edit=1">편집</a></div></header>
+<header><h1 class="public-title" id="public-title">캐릭터 관계도</h1><a class="site-button public-edit" id="edit-site" href="?edit=1">편집</a></header>
 <div id="published-content"></div><p id="public-status" class="site-status" role="status"></p>
 </section>
 <div id="editor" hidden>
@@ -1088,9 +1086,7 @@ $("export").onclick = () => {
   downloadFile(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"inmullok.json");
 };
 function publicContent() {
-  const main = node("main","public-main");
-  main.append(node("h1","",$("family-title").textContent));
-  const canvas = node("section","canvas public-canvas");
+  const canvas = node("main","canvas public-canvas");
   canvas.setAttribute("aria-label","족보 관계도");
   canvas.tabIndex = 0;
   const chart = node("div","public-chart");
@@ -1103,25 +1099,16 @@ function publicContent() {
     graph.setAttribute("aria-hidden","true");
     chart.append(graph);
   }
-  const profiles = node("section","public-profiles");
-  profiles.append(node("h2","","인물 설명"));
-  data.cards.forEach((card,index) => {
+  for (const card of data.cards) {
     const item = positions.get(card.id).element;
-    const display = node(card.desc ? "a" : "div",card.npc ? "card npc" : "card");
+    const display = node("div",card.npc ? "card npc" : "card");
     display.style.cssText = item.style.cssText;
     applyCardColor(display,card);
     display.append(item.querySelector(".person").cloneNode(true));
     if (card.npc) display.append(node("span","npc-badge","NPC"));
-    if (card.desc) {
-      const profile = node("article");
-      profile.id = "character-"+index;
-      profile.append(node("h3","",card.name),node("p","",card.desc));
-      profiles.append(profile);
-      display.href = "#"+profile.id;
-      display.append(node("span","desc",card.desc));
-    }
+    if (card.desc) display.append(node("span","desc",card.desc));
     chart.append(display);
-  });
+  }
   for (const label of data.labels) {
     const display = node("div","annotation");
     display.style.left = label.x+"px";
@@ -1131,9 +1118,7 @@ function publicContent() {
     chart.append(display);
   }
   canvas.append(chart);
-  main.append(canvas);
-  if (profiles.childElementCount > 1) main.append(profiles);
-  return main;
+  return canvas;
 }
 async function readPublished() {
   const response = await fetch(sharedEndpoint,{
@@ -1149,10 +1134,11 @@ async function readPublished() {
 }
 function renderPublished() {
   render();
+  $("public-title").textContent = $("family-title").textContent;
   if (data.cards.length || data.labels.length) $("published-content").replaceChildren(publicContent());
   else {
-    const main = node("main","public-main");
-    main.append(node("h1","",$("family-title").textContent),node("p","","아직 게시된 관계도가 없습니다."));
+    const main = node("main","canvas public-canvas");
+    main.append(node("p","public-empty","아직 게시된 관계도가 없습니다."));
     $("published-content").replaceChildren(main);
   }
 }
@@ -1163,10 +1149,10 @@ async function refreshPublished() {
     const revision = latest?.revision ?? null;
     if (shownRevision !== revision) {
       data = latest?.data ?? {cards:[],links:[],labels:[],familyName:""};
-      const scroll = $("published-content").querySelector(".canvas")?.scrollLeft ?? 0;
+      const previous = $("published-content").querySelector(".canvas");
+      const left = previous?.scrollLeft ?? 0, top = previous?.scrollTop ?? 0;
       renderPublished();
-      const chart = $("published-content").querySelector(".canvas");
-      if (chart) chart.scrollLeft = scroll;
+      $("published-content").querySelector(".canvas").scrollTo(left,top);
       shownRevision = revision;
     }
     const updated = latest?.publishedAt && new Date(latest.publishedAt);
@@ -1292,6 +1278,7 @@ start();
 </script>
 </body>
 </html>
+
 
 
 

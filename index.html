@@ -66,7 +66,7 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 .site-button{display:inline-flex;align-items:center;min-height:39px;padding:7px 12px;border:1px solid var(--border);border-radius:9px;color:#f2f5ff;background:#202f51;text-decoration:none;font-size:14px;font-weight:650}
 .site-button:hover{background:#2c406b}.site-button:focus-visible{outline:3px solid #8b7df0;outline-offset:3px}
 .site-status{margin:12px auto;padding:0 16px;max-width:1280px;color:var(--muted);font-size:14px}
-.token-help{font-size:13px;color:var(--muted)}.token-help a{color:#c7d2ff}
+
 
 .card.custom-color,.card.custom-color:hover,.card.custom-color.chosen{background:var(--card-bg);color:var(--card-fg);border-color:var(--card-fg)}
 .card.custom-color .desc,.card.custom-color small,.card.custom-color .edit-icon{color:var(--card-fg)}
@@ -80,7 +80,7 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 <div id="published-content"></div><p id="public-status" class="site-status" role="status"></p>
 </section>
 <div id="editor" hidden>
-<header><div class="brand"><span class="mark" id="mark"></span>인물록</div><div class="actions"><button id="import">불러오기</button><button id="export">편집 파일 내보내기</button><a class="site-button" id="open-site" href="https://dust-to-dust999.github.io/inmullok/">공개 사이트</a><button id="publish-file" hidden>공개 족보에 게시</button><button id="add" class="primary">＋ 인물 추가</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></header>
+<header><div class="brand"><span class="mark" id="mark"></span>인물록</div><div class="actions"><button id="import">불러오기</button><button id="export">편집 파일 내보내기</button><a class="site-button" id="open-site" href="https://dust-to-dust999.github.io/inmullok/">공개 사이트</a><button id="load-shared" hidden>최신 공개본 불러오기</button><button id="publish-file" class="primary" hidden>공용 족보 저장</button><button id="add" class="primary">＋ 인물 추가</button><input type="file" id="import-file" accept=".json,application/json" hidden></div></header>
 <main>
 <div class="intro"><div><div class="family-heading"><h1 id="family-title">캐릭터 관계도</h1><button id="edit-family" class="quiet">가문 이름 편집</button></div><p>인물의 프로필을 만들고, 관계를 선으로 연결하세요.</p></div><span id="status" class="saved" role="status"></span></div>
 <div class="workspace">
@@ -92,14 +92,13 @@ button:hover,.person:hover,.person.chosen{background:#2c406b}.quiet,.person{bord
 <div class="canvas-help">위아래 또는 양옆 연결점을 끌어 연결 · 선 선택 후 Delete · 빈 곳을 끌어 범위 선택</div>
 </section>
 </div>
-<footer>편집 내용은 이 브라우저에 자동 저장됩니다. 공개 사이트의 편집 화면에서 게시하면 방문자에게 반영됩니다.</footer>
+<footer>편집 내용은 이 브라우저에 자동 저장됩니다. 공용 족보를 저장하면 모든 방문자에게 반영됩니다.</footer>
 </main>
 <dialog id="card-dialog"><form id="card-form"><h2 id="card-title"></h2><label>이름<input id="name" required maxlength="40"></label><label>직위<input id="role" maxlength="50"></label><label>설명<textarea id="desc" rows="3" maxlength="300"></textarea></label><label class="check-line"><input id="npc" type="checkbox"> NPC로 표시</label><div class="color-controls"><label class="check-line"><input id="use-card-color" type="checkbox"> 카드 배경색 설정</label><input id="card-color" type="color" value="#f4f6ff" aria-label="카드 배경색"></div><label>프로필 사진<input id="photo" type="file" accept="image/*"></label><div class="photo-line" id="photo-line" hidden><div class="photo-preview"></div><button type="button" id="remove-photo">사진 제거</button></div><p class="error" id="card-error" role="alert"></p><div class="dialog-actions"><button type="button" id="delete-card" class="danger">인물 삭제</button><button type="button" data-close>취소</button><button class="primary" id="save-card">저장</button></div></form></dialog>
 <dialog id="link-dialog"><form id="link-form"><h2>관계 연결</h2><label>연결 방향<select id="link-direction"><option value="vertical">위아래</option><option value="side">옆으로</option></select></label><label>시작 카드 또는 텍스트<select id="from" required></select></label><label>끝 카드 또는 텍스트<select id="to" required></select></label><p class="error" id="link-error" role="alert"></p><div class="dialog-actions"><button type="button" data-close>닫기</button><button class="primary" id="save-link">연결 추가</button></div></form><ul class="relations" id="relations" aria-label="현재 연결"></ul></dialog>
 
 <dialog id="family-dialog" aria-labelledby="family-dialog-title"><form id="family-form"><h2 id="family-dialog-title">가문 이름</h2><label>가문 이름<input id="family-name" maxlength="60" placeholder="예: 청연가"></label><div class="dialog-actions"><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
 <dialog id="text-dialog" aria-labelledby="text-title"><form id="text-form"><h2 id="text-title">텍스트 추가</h2><label>텍스트<input id="text-value" required maxlength="40" placeholder="예: 직계 / 방계 / 외인"></label><p class="error" id="text-error" role="alert"></p><div class="dialog-actions"><button id="delete-text" type="button" class="danger">텍스트 삭제</button><button type="button" data-close>취소</button><button class="primary">저장</button></div></form></dialog>
-<dialog id="publish-dialog" aria-labelledby="publish-title"><form id="publish-form"><h2 id="publish-title">공개 족보에 게시</h2><p>현재 관계도가 공개 사이트에 표시됩니다.</p><label>GitHub 액세스 토큰<input id="publish-token" type="password" autocomplete="off" required></label><p class="token-help"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 토큰 만들기</a> · 이 저장소의 Contents 읽기 및 쓰기 권한이 필요합니다.</p><p class="error" id="publish-error" role="alert"></p><div class="dialog-actions"><button type="button" id="publish-cancel" data-close>취소</button><button class="primary" id="publish-save">게시</button></div></form></dialog>
 </div>
 <script>
 "use strict";
@@ -118,15 +117,11 @@ $("align").innerHTML = icon("grid") + " 자동 정렬";
 const storageKey = "inmullok-v1";
 const owner = "dust-to-dust999";
 const repository = "inmullok";
-const liveBranch = "live";
-const repoPath = "/repos/"+owner+"/"+repository;
-const apiOrigin = "https://api.github.com";
+const sharedEndpoint = "https://inmullok-shared-store.sizuma1107.chatgpt.site/family-tree";
 const hosted = location.protocol === "https:" && location.hostname === owner+".github.io" && location.pathname.startsWith("/"+repository+"/");
 const viewerMode = hosted && new URLSearchParams(location.search).get("edit") !== "1";
-const rawOrigin = "https://raw.githubusercontent.com/"+owner+"/"+repository+"/";
-let currentCommit, currentPublished;
-const viewerStarted = Date.now();
-let baseRevision = null, hasDraft = false, publishToken = "", publishing = false;
+let publishedETag = "", currentPublished;
+let baseRevision = null, hasDraft = false, publishing = false;
 const coordinate = value => Math.max(0,Math.min(100000,value));
 const validColor = value => typeof value === "string" && /^#[\da-f]{6}$/i.test(value);
 const endpointKey = end => typeof end === "string" ? JSON.stringify(["card",end]) : JSON.stringify(["label",end.label]);
@@ -197,15 +192,16 @@ try {
     const draft = JSON.parse(saved);
     data = valid(draft);
     baseRevision = typeof draft.revision === "string" ? draft.revision : null;
-    hasDraft = true;
+    hasDraft = draft.dirty !== false;
   }
   $("status").textContent = saved ? "브라우저에 저장됨" : "예시 관계도";
 } catch {
   $("status").textContent = "저장 데이터를 열 수 없음";
 }
-function persist() {
+function persist({clean=false}={}) {
+  hasDraft = !clean;
   try {
-    localStorage.setItem(storageKey,JSON.stringify({...data,revision:baseRevision}));
+    localStorage.setItem(storageKey,JSON.stringify({...data,revision:baseRevision,dirty:hasDraft}));
     $("status").textContent = "브라우저에 저장됨";
   } catch {
     $("status").textContent = "저장 공간 부족 또는 저장 차단 · 내보내기 가능";
@@ -1140,31 +1136,16 @@ function publicContent() {
   return main;
 }
 async function readPublished() {
-  let ref = liveBranch;
-  try {
-    // Resolve the branch first so a CDN-cached branch URL cannot hide a recent save.
-    const head = await fetch(apiOrigin+repoPath+"/git/ref/heads/"+liveBranch,{
-      cache:"no-store",signal:AbortSignal.timeout(6500)
-    });
-    if (head.ok) {
-      const candidate = (await head.json()).object?.sha;
-      if (/^[a-f0-9]{40}$/.test(candidate)) ref = candidate;
-    }
-  } catch {
-    // The public branch URL still works when the GitHub API is unavailable.
-  }
-  if (ref !== liveBranch && ref === currentCommit) return currentPublished;
-  if (ref === liveBranch && currentCommit) return currentPublished;
-  const response = await fetch(rawOrigin+ref+"/site-data.json",{cache:"no-store",signal:AbortSignal.timeout(6500)});
-  if (response.status === 404 && ref === liveBranch) return null;
-  if (!response.ok) throw Error("공개 데이터를 가져오지 못했습니다 ("+response.status+").");
+  const response = await fetch(sharedEndpoint,{
+    cache:"no-store",signal:AbortSignal.timeout(12000),
+    headers:publishedETag ? {"If-None-Match":publishedETag} : {}
+  });
+  if (response.status === 304 && currentPublished) return currentPublished;
+  if (!response.ok) throw Error("공개 족보를 가져오지 못했습니다.");
   const payload = await response.json();
-  const latest = {data:valid(payload),revision:payload.revision ?? null,publishedAt:payload.publishedAt};
-  if (ref !== liveBranch) {
-    currentCommit = ref;
-    currentPublished = latest;
-  }
-  return latest;
+  currentPublished = {data:valid(payload),revision:payload.revision,publishedAt:payload.publishedAt};
+  publishedETag = response.headers.get("ETag") ?? "";
+  return currentPublished;
 }
 function renderPublished() {
   render();
@@ -1195,69 +1176,66 @@ async function refreshPublished() {
   } catch {
     $("public-status").textContent = "공개 데이터 연결을 다시 확인하고 있습니다.";
   } finally {
-    setTimeout(refreshPublished,Date.now()-viewerStarted < 120000 ? 15000 : 75000);
+    setTimeout(refreshPublished,document.hidden ? 20000 : 5000);
   }
 }
-async function githubRequest(path,token,options={}) {
-  return fetch(apiOrigin+path,{...options,cache:"no-store",signal:AbortSignal.timeout(25000),headers:{
-    Accept:"application/vnd.github.object+json",Authorization:"Bearer "+token,"Content-Type":"application/json"
-  }});
-}
-const decode = content => new TextDecoder().decode(Uint8Array.from(atob(content),character => character.charCodeAt(0)));
-function encode(text) {
-  const bytes = new TextEncoder().encode(text);
-  let binary = "";
-  for (let offset=0;offset<bytes.length;offset+=8192) binary += String.fromCharCode(...bytes.subarray(offset,offset+8192));
-  return btoa(binary);
-}
-$("publish-file").onclick = () => {
-  $("publish-error").textContent = "";
-  $("publish-token").value = publishToken;
-  $("publish-dialog").showModal();
-};
-$("publish-dialog").addEventListener("close",() => { $("publish-token").value = ""; });
-$("publish-dialog").addEventListener("cancel",event => { if (publishing) event.preventDefault(); });
-$("publish-form").onsubmit = async event => {
-  event.preventDefault();
-  if (publishing) return;
-  const token = $("publish-token").value.trim();
-  if (!token) return;
-  const revision = crypto.randomUUID();
-  const snapshot = JSON.stringify({...data,revision,publishedAt:new Date().toISOString()});
-  publishing = $("publish-save").disabled = $("publish-cancel").disabled = true;
-  $("publish-error").textContent = "";
+$("load-shared").onclick = async () => {
+  if (hasDraft && !confirm("이 브라우저의 편집 내용을 최신 공개본으로 바꿀까요?")) return;
+  $("load-shared").disabled = true;
+  $("editor").inert = true;
   try {
-    const path = repoPath+"/contents/site-data.json";
-    const response = await githubRequest(path+"?ref="+liveBranch,token);
-    let sha, remoteRevision = null;
-    if (response.ok) {
-      const existing = await response.json();
-      sha = existing.sha;
-      let content = existing.content;
-      if (!content) {
-        const blob = await githubRequest(repoPath+"/git/blobs/"+sha,token);
-        if (!blob.ok) throw Error("공개 데이터의 현재 버전을 확인할 수 없습니다.");
-        content = (await blob.json()).content;
-      }
-      remoteRevision = JSON.parse(decode(content)).revision ?? null;
-    } else if (response.status !== 404) throw Error("GitHub 저장소를 읽을 수 없습니다 ("+response.status+"). 토큰 권한을 확인해 주세요.");
-    if (remoteRevision !== baseRevision && !confirm("이 브라우저의 초안보다 최신 공개본이 있습니다. 현재 초안으로 공개본을 교체할까요?")) return;
-    const result = await githubRequest(path,token,{method:"PUT",body:JSON.stringify({
-      message:"Update published family tree",content:encode(snapshot),branch:liveBranch,...(sha ? {sha} : {})
-    })});
-    if (!result.ok) {
-      if (result.status === 409 || result.status === 422) throw Error("동시에 저장된 변경이 있거나 GitHub에서 변경을 거부했습니다. 최신 공개본을 확인한 뒤 다시 시도해 주세요.");
-      throw Error("GitHub에 게시할 수 없습니다 ("+result.status+"). 토큰의 저장소 권한을 확인해 주세요.");
-    }
-    publishToken = token;
-    baseRevision = revision;
-    persist();
-    $("status").textContent = "공개 족보에 게시됨";
-    $("publish-dialog").close();
+    const latest = await readPublished();
+    data = latest.data;
+    baseRevision = latest.revision;
+    selected = "";
+    activeLink = null;
+    group.clear();
+    persist({clean:true});
+    render();
+    fit();
+    $("status").textContent = "최신 공개본을 불러왔습니다";
   } catch (error) {
-    $("publish-error").textContent = error.name === "TimeoutError" ? "GitHub 응답이 지연됐습니다. 공개 사이트를 먼저 확인해 주세요." : error.message;
+    $("status").textContent = error.message;
   } finally {
-    publishing = $("publish-save").disabled = $("publish-cancel").disabled = false;
+    $("editor").inert = false;
+    $("load-shared").disabled = false;
+    $("load-shared").focus();
+  }
+};
+function saveShared(tree,expectedRevision) {
+  return fetch(sharedEndpoint,{
+    method:"PUT",headers:{"Content-Type":"application/json"},
+    signal:AbortSignal.timeout(25000),body:JSON.stringify({tree,expectedRevision})
+  });
+}
+$("publish-file").onclick = async () => {
+  if (publishing) return;
+  const snapshot = structuredClone(data);
+  publishing = $("publish-file").disabled = $("load-shared").disabled = true;
+  $("status").textContent = "공용 족보 저장 중";
+  try {
+    let result = await saveShared(snapshot,baseRevision);
+    let outcome = await result.json();
+    if (result.status === 409) {
+      if (!confirm("다른 사람이 먼저 저장했습니다. 현재 편집본으로 공개 족보를 바꿀까요?")) {
+        $("status").textContent = "공용 족보 저장을 취소했습니다";
+        return;
+      }
+      result = await saveShared(snapshot,outcome.revision);
+      outcome = await result.json();
+    }
+    if (result.status === 409) throw Error("저장하는 동안 공개 족보가 다시 바뀌었습니다. 최신 공개본을 확인해 주세요.");
+    if (!result.ok) throw Error(outcome.error || "공용 족보를 저장하지 못했습니다.");
+    baseRevision = outcome.revision;
+    publishedETag = "";
+    currentPublished = undefined;
+    const clean = JSON.stringify(data) === JSON.stringify(snapshot);
+    persist({clean});
+    $("status").textContent = clean ? "공용 족보에 저장됨" : "공용 족보에 저장됨 · 이후 변경사항 있음";
+  } catch (error) {
+    $("status").textContent = error.name === "TimeoutError" ? "서버 응답이 지연됐습니다. 공개 사이트를 먼저 확인해 주세요." : error.message;
+  } finally {
+    publishing = $("publish-file").disabled = $("load-shared").disabled = false;
   }
 };
 $("import").onclick = () => $("import-file").click();
@@ -1290,6 +1268,7 @@ async function start() {
   $("editor").hidden = false;
   if (hosted) {
     $("publish-file").hidden = false;
+    $("load-shared").hidden = false;
     if (!hasDraft) {
       $("editor").inert = true;
       $("status").textContent = "공개 족보 불러오는 중";
@@ -1313,6 +1292,7 @@ start();
 </script>
 </body>
 </html>
+
 
 
 
